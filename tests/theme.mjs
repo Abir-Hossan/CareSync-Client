@@ -63,4 +63,3 @@ test('theme, keyboard, reload, layout and hydration', {timeout:45000},async t=>{
   if(process.env.CAPTURE) await page.screenshot({path:'docs/light.png'})
   assert.deepEqual(errors,[])
 })
-
