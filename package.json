@@ -9,6 +9,7 @@
     "lint": "eslint src --max-warnings=0",
     "typecheck": "tsc --noEmit",
     "test": "node scripts/images.mjs && node --test tests/assets.mjs tests/theme.mjs tests/visual.mjs",
+    "test:identity:mongo": "node --test tests/identity.live.mjs",
     "test:identity": "node --test tests/identity.integration.mjs"
   },
   "dependencies": {

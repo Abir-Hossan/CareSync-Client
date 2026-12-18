@@ -12,3 +12,9 @@ Run npm run test:identity after installing Chromium and building. The test start
 |---|---|---|
 | Login | [Light](login-light-1280.png), [Dark](login-dark-1280.png) | [Light](login-light-360.png), [Dark](login-dark-360.png) |
 | Register | [Light](register-light-1280.png), [Dark](register-dark-1280.png) | [Light](register-light-360.png), [Dark](register-dark-360.png) |
+
+## Phase 02B
+
+npm run test:identity passed with isolated storage. The browser now submits PATCH /api/auth/me through credentialed fetch, reloads to verify the name, then signs in with the changed password. This tests profile updates without adding an edit screen. The UI is unchanged.
+
+npm run test:identity:mongo uses the sibling Server tests/live.mjs and a fresh, temporary database. Use only a dedicated test instance via TEST_MONGODB_URI or local port 27017. Recovery links still go to the controlled callback. The live run failed during connection setup before Chromium launched. No database-backed browser coverage is claimed.

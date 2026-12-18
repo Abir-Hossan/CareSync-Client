@@ -8,6 +8,7 @@ import {randomUUID} from 'node:crypto'
 import {chromium} from 'playwright'
 import {createApp} from '../../CareSync-Server/src/app.ts'
 import {config} from '../../CareSync-Server/src/config.ts'
+import {liveStore} from '../../CareSync-Server/tests/live.mjs'
 import {memory} from '../../CareSync-Server/tests/store.mjs'
 
 test('Next and Express: registration, login, session, logout, recovery and responsive forms',{timeout:90000},async t=>{
@@ -15,7 +16,8 @@ test('Next and Express: registration, login, session, logout, recovery and respo
   const settings=config({...parseEnv(readFileSync('../CareSync-Server/.env.example','utf8')),
     CLIENT_URL:base,ALLOWED_ORIGINS:base,LOG_LEVEL:'error',NODE_ENV:'test'})
   let resetLink
-  const api=createApp(settings,memory(),async(_,url)=>{resetLink=url}).listen(4000,'127.0.0.1')
+  const store=process.env.CARESYNC_LIVE==='1'?await liveStore(t):memory()
+  const api=createApp(settings,store,async(_,url)=>{resetLink=url}).listen(4000,'127.0.0.1')
   await once(api,'listening')
   t.after(()=>api.close())
   const server=spawn(process.execPath,['node_modules/next/dist/bin/next','start','-H','127.0.0.1','-p','3345'])
@@ -80,7 +82,15 @@ test('Next and Express: registration, login, session, logout, recovery and respo
   await page.waitForURL(base+'/account')
   await page.getByText(email).waitFor()
   assert.ok(!(await page.evaluate(()=>document.cookie)).includes('caresync='))
+  const updated=await page.evaluate(async()=>{
+    const response=await fetch('http://localhost:4000/api/auth/me',{
+      method:'PATCH',credentials:'include',headers:{'X-CareSync':'1','Content-Type':'application/json'},
+      body:JSON.stringify({fullName:'Updated Browser User'})})
+    return response.status
+  })
+  assert.equal(updated,200)
   await page.reload()
+  await page.getByText('Updated Browser User').waitFor()
   await page.getByText(email).waitFor()
   await submit()
   await page.waitForURL(base+'/login')
@@ -97,5 +107,11 @@ test('Next and Express: registration, login, session, logout, recovery and respo
   await fill('confirm',password+'x')
   await submit()
   await page.getByText(/Password changed/).waitFor()
+  await visit('/login')
+  await fill('email',email)
+  await fill('password',password+'x')
+  await submit()
+  await page.waitForURL(base+'/account')
+  await page.getByText('Updated Browser User').waitFor()
   assert.deepEqual(errors,[])
 })
