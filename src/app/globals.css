@@ -1,0 +1,8 @@
+@import "tailwindcss/utilities";
+@source "../";
+:root { color-scheme: light dark; --surface: Canvas; --text: CanvasText; }
+:root[data-theme=dark] { color-scheme: dark; }
+:root[data-theme=light] { color-scheme: light; }
+body { background: var(--surface); color: var(--text); overflow-wrap: anywhere; }
+button, select, input { font: inherit; max-inline-size: 100%; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
