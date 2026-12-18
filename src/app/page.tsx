@@ -1,3 +1,4 @@
+import {Header,Footer} from '../components/shell'
 import {HomeSections} from '../components/home-sections'
 import Image from 'next/image'
 import {Lettering,Mark} from '../components/artwork'
@@ -14,7 +15,7 @@ function SearchPreview(){
 }
 
 export default function Home(){
-  return <><div className="wrap intro">
+  return <><Header/><main className="grow"><div className="wrap intro">
     <section className="hero">
       <div>
         <p className="eyebrow">{c[3700]}</p>
@@ -28,5 +29,5 @@ export default function Home(){
       <div className="photo"><Image src="/images/consultation.png" alt="Physician speaking calmly with a patient in a sunlit private consultation suite" width={1280} height={714} priority/></div>
     </section>
     <SearchPreview/>
-  </div><HomeSections/></>
+  </div><HomeSections/></main><Footer/></>
 }

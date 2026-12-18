@@ -11,7 +11,7 @@ button,select,input { font:inherit; max-inline-size:100%; color:inherit }
 button,.button,nav,h2,main label { font:700 14px/20px var(--sans); letter-spacing:.2px }
 button,.button { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:0 24px; border:0; border-radius:8px; background:var(--brand); color:var(--on-brand) }
 :disabled { opacity:1; cursor:not-allowed }
-button.plain { background:transparent; color:var(--brand); padding:0 16px }
+.button.plain,button.plain { background:transparent; color:var(--brand); padding:0 16px }
 .outline { background:var(--card); color:var(--brand); border:1px solid }
 :focus-visible,.theme:focus-within { outline:2px solid var(--brand); outline-offset:2px }
 main input { display:block; background:var(--card); border:1px solid var(--field); border-radius:8px; min-height:44px; padding:8px 16px; font:16px/26px var(--sans) }

@@ -1,0 +1,46 @@
+.identity { display:grid; min-height:100dvh; grid-template-columns:5fr 7fr }
+.identity aside { background:var(--brand); color:var(--on-brand); display:flex; flex-direction:column; justify-content:space-between; padding:32px; gap:32px }
+.id-top,.id-logo,.view-switch { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap }
+.id-logo > svg { background:var(--card); border-radius:8px }
+.identity aside img { width:100%; height:auto; aspect-ratio:469/302; object-fit:cover; border-radius:12px }
+.identity h2,.identity h1 { font:600 32px/38px var(--display); letter-spacing:-.25px; margin:0 0 8px; color:var(--brand) }
+.identity h2 { color:inherit; margin-top:24px }
+.identity-main { position:relative; display:grid; place-items:center; min-width:0; padding:72px 24px }
+.identity-main>.theme { position:absolute; top:16px; right:16px }
+.identity-form { width:100%; max-width:448px; min-width:0 }
+.registration { max-width:512px }
+.identity form { display:flex; flex-direction:column; gap:16px; padding:32px; background:var(--card); border:1px solid var(--line); border-radius:12px }
+.identity input:not([type=checkbox]),.identity select { width:100%; margin-top:4px; color:var(--text); background:var(--card); border:1px solid var(--field); padding:8px 16px; border-radius:8px; min-height:44px }
+.identity a:focus-visible { outline-color:currentColor }
+.identity form a { color:var(--brand); font-weight:bold; text-decoration:underline }
+.identity .pair,.role-pick { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px }
+.identity .pair>* { min-width:0 }
+.identity .rules,.role-pick { background:var(--subtle); padding:8px; border:1px solid var(--line); border-radius:8px }
+.role-pick { gap:4px }
+.role-pick button { min-width:0; padding:4px }
+.role-pick [aria-pressed=false] { background:transparent; color:var(--text) }
+.identity .center { text-align:center }
+.identity .view-switch { padding-bottom:8px; border-bottom:1px solid var(--line); margin-bottom:24px }
+.registration .view-switch { margin:0 }
+.view-switch select#view { width:auto }
+.password-row a { float:right }
+.identity button[type=submit] { min-height:48px }
+@media(max-width:768px){
+  .identity { display:block }
+  .identity aside { padding:16px }
+  .identity aside>:not(.id-top) { display:none }
+  .identity-main { padding:72px 16px 24px }
+  .identity form { padding:16px }
+  .identity .pair { grid-template-columns:minmax(0,1fr) }
+}
+.identity .secret { position:relative }
+.identity .secret input { padding-right:48px }
+.identity .secret button { position:absolute; right:1px; bottom:1px; width:42px; min-height:42px; padding:0; color:var(--muted); background:transparent }
+.identity .secret button[aria-pressed=true] { background:var(--subtle) }
+.identity .outline { gap:8px }
+.identity .view-switch select#view { min-width:50% }
+.identity .id-logo { color:var(--on-brand) }
+@media(max-width:768px) {
+  .identity h1 .lettering span { position:static; width:auto; height:auto; clip-path:none }
+  .identity h1 .lettering svg { display:none }
+}

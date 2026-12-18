@@ -1,6 +1,6 @@
 # CareSync Client
 
-Phase 01 foundation for specialist care and telehealth. No patient data or booking workflows are implemented.
+Phase 02 identity integration. Booking and clinical workflows are outside this milestone.
 
 ## Run locally
 
@@ -10,7 +10,7 @@ Run `npm run typecheck`, `npm run lint`, `npm run build` and `npm test` in that 
 
 ## Architecture and configuration
 
-Next.js App Router and React with strict TypeScript. src/app owns the sole route, HTML shell and Tailwind utilities. src/components contains native form controls and theme context. src/config/api.mjs validates the API base. No feature API calls yet.
+Next.js App Router and React with strict TypeScript. src/app owns the public and identity routes, HTML shell and Tailwind utilities. src/components contains native form controls and theme context. src/config/api.mjs validates the API base. src/config/auth.ts connects the identity forms to Express. See [integration and screenshots](docs/phase-02/README.md).
 
 System preference is the default. The inline head script restores an explicit localStorage choice before hydration. With storage disabled the selector works for the current document. The server never receives theme preferences. The homepage is a static rendering of the recovered desktop layout, including the source placeholders. No provider, verification, review or availability information is live. See [Phase 01B verification](docs/phase-01b/acceptance.md) for evidence, unavailable references and remaining visual differences.
 
@@ -18,4 +18,4 @@ Use only verified local PNGs in public/images. Run node scripts/images.mjs and r
 
 ## Release limitations
 
-The Phase 00 audit, integration handoff and original brief were unavailable. Reconcile these before starting Phase 02. The offline cache supplied deprecated ESLint 9.39.5. Upgrade and audit dependencies with registry access before deployment. Only Windows x64 was tested.
+The Phase 00 audit, integration handoff and original brief were unavailable. Reconcile these before release. The offline cache supplied deprecated ESLint 9.39.5. Upgrade and audit dependencies with registry access before deployment. Only Windows x64 was tested.

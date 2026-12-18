@@ -1,4 +1,3 @@
-import {Header,Footer} from '../components/shell'
 import './globals.css'
 import {ThemeProvider} from '../components/theme'
 import type {ReactNode} from 'react'
@@ -14,9 +13,7 @@ export default function Layout({children}:{children:ReactNode}) {
     <head><script dangerouslySetInnerHTML={{__html:initialize}} /></head>
     <body className="flex min-h-dvh flex-col" style={{margin:0}}>
       <ThemeProvider>
-        <Header/>
-        <main className="grow">{children}</main>
-        <Footer/>
+        {children}
       </ThemeProvider>
     </body>
   </html>

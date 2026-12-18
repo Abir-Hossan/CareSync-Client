@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import {Lettering,Mark} from './artwork'
-import {Button} from './controls'
+
 import {ThemePicker} from './theme'
 import c from './copy.json'
 
@@ -19,8 +19,8 @@ export function Header(){
     </nav>
     <div className="actions">
       <ThemePicker/>
-      <Button disabled className="plain">{c[3689]}</Button>
-      <Button disabled>{c[3692]}</Button>
+      <Link href="/login" className="button plain">{c[3689]}</Link>
+      <Link href="/register" className="button">{c[3692]}</Link>
     </div>
   </div></header>
 }

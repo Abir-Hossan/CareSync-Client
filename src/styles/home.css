@@ -18,7 +18,7 @@
   .bar nav > :nth-child(5) { width:138.91px }
   .bar nav > * { white-space:nowrap }
   .actions .plain { width:66.13px; padding:0 }
-  .bar .actions button:last-child { width:98.42px; padding:0 }
+  .bar .actions .button:last-child { width:98.42px; padding:0 }
   .calls a { width:148.95px; padding:0 }
   .calls a.outline { width:181.84px }
   footer .columns { grid-template-columns:494.667px 178.667px 284px 178.666px }
