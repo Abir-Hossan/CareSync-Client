@@ -1,0 +1,122 @@
+[
+  {
+    "id": "light-360-shell",
+    "violations": [],
+    "review": []
+  },
+  {
+    "id": "light-360-controls",
+    "violations": [],
+    "review": []
+  },
+  {
+    "id": "light-390-shell",
+    "violations": [],
+    "review": []
+  },
+  {
+    "id": "light-390-controls",
+    "violations": [],
+    "review": []
+  },
+  {
+    "id": "light-768-shell",
+    "violations": [],
+    "review": []
+  },
+  {
+    "id": "light-768-controls",
+    "violations": [],
+    "review": []
+  },
+  {
+    "id": "light-1024-shell",
+    "violations": [],
+    "review": []
+  },
+  {
+    "id": "light-1024-controls",
+    "violations": [],
+    "review": []
+  },
+  {
+    "id": "light-1280-shell",
+    "violations": [],
+    "review": []
+  },
+  {
+    "id": "light-1280-controls",
+    "violations": [],
+    "review": []
+  },
+  {
+    "id": "light-1440-shell",
+    "violations": [],
+    "review": []
+  },
+  {
+    "id": "light-1440-controls",
+    "violations": [],
+    "review": []
+  },
+  {
+    "id": "dark-360-shell",
+    "violations": [],
+    "review": []
+  },
+  {
+    "id": "dark-360-controls",
+    "violations": [],
+    "review": []
+  },
+  {
+    "id": "dark-390-shell",
+    "violations": [],
+    "review": []
+  },
+  {
+    "id": "dark-390-controls",
+    "violations": [],
+    "review": []
+  },
+  {
+    "id": "dark-768-shell",
+    "violations": [],
+    "review": []
+  },
+  {
+    "id": "dark-768-controls",
+    "violations": [],
+    "review": []
+  },
+  {
+    "id": "dark-1024-shell",
+    "violations": [],
+    "review": []
+  },
+  {
+    "id": "dark-1024-controls",
+    "violations": [],
+    "review": []
+  },
+  {
+    "id": "dark-1280-shell",
+    "violations": [],
+    "review": []
+  },
+  {
+    "id": "dark-1280-controls",
+    "violations": [],
+    "review": []
+  },
+  {
+    "id": "dark-1440-shell",
+    "violations": [],
+    "review": []
+  },
+  {
+    "id": "dark-1440-controls",
+    "violations": [],
+    "review": []
+  }
+]

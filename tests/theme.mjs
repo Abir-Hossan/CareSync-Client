@@ -24,7 +24,13 @@ test('theme, keyboard, reload, layout and hydration', {timeout:45000},async t=>{
   assert.notEqual(await bg(),dark)
   await page.keyboard.press('Tab')
   await page.keyboard.press('Tab')
-  const picker=page.getByLabel('Theme')
+  assert.equal(await page.locator(':focus').getAttribute('href'),'#specialists')
+  await page.keyboard.press('Tab')
+  for(const href of ['#departments','#how']){
+    assert.equal(await page.locator(':focus').getAttribute('href'),href)
+    await page.keyboard.press('Tab')
+  }
+  const picker=page.getByLabel('Theme',{exact:true})
   assert.ok(await picker.evaluate(el=>el===document.activeElement))
   await page.keyboard.press('End')
   await page.waitForFunction(()=>localStorage.getItem('caresync.theme')==='dark')
@@ -39,12 +45,12 @@ test('theme, keyboard, reload, layout and hydration', {timeout:45000},async t=>{
   })
   await page.reload()
   assert.equal(await page.evaluate(()=>window.firstFrame),await bg())
-  await page.waitForFunction(()=>document.querySelector('select').value==='dark')
+  await page.waitForFunction(()=>document.querySelector('.theme select').value==='dark')
   assert.equal(await bg(),dark)
   for(const width of [360,390,768,1024,1280,1440]){
     await page.setViewportSize({width,height:800})
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
-    if(process.env.CAPTURE) await page.screenshot({path:'docs/'+width+'.png'})
+    if(process.env.CAPTURE) await page.screenshot({path:'docs/phase-01b/explicit-'+width+'.png'})
   }
   await picker.selectOption('light')
   await page.emulateMedia({colorScheme:'dark'})
@@ -60,6 +66,6 @@ test('theme, keyboard, reload, layout and hydration', {timeout:45000},async t=>{
   await page.reload()
   assert.equal(await page.evaluate(()=>window.firstFrame),await bg())
   assert.notEqual(await bg(),dark)
-  if(process.env.CAPTURE) await page.screenshot({path:'docs/light.png'})
+  if(process.env.CAPTURE) await page.screenshot({path:'docs/phase-01b/explicit-light.png'})
   assert.deepEqual(errors,[])
 })

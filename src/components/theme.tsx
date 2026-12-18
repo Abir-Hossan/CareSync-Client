@@ -1,4 +1,5 @@
 'use client'
+import {Mark} from './artwork'
 import {createContext,useContext,useEffect,useState,type ReactNode} from 'react'
 
 type Choice = 'light' | 'dark' | 'system'
@@ -21,7 +22,7 @@ export function ThemeProvider({children}:{children:ReactNode}) {
 export function ThemePicker() {
   const theme = useContext(Theme)
   if(!theme) throw Error('ThemeProvider required')
-  return <label>Theme <select value={theme.choice} onChange={event=>{
+  return <label className="theme"><Mark name="moon"/><select aria-label="Theme" title={`Theme — ${theme.choice}`} value={theme.choice} onChange={event=>{
     const value = event.target.value
     if(value==='light'||value==='dark'||value==='system') theme.select(value)
   }}>

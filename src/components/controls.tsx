@@ -10,7 +10,7 @@ export function Field({id,label,error,...props}:FieldProps) {
   return <div>
     <label htmlFor={id}>{label}</label>
     <input {...props} id={id} aria-invalid={!!error}
-      aria-describedby={error ? id+'-error' : props['aria-describedby']}/>
+      aria-describedby={[props['aria-describedby'],error && id+'-error'].filter(Boolean).join(' ') || undefined}/>
     {error && <p role="alert" id={id+'-error'}>{error}</p>}
   </div>
 }

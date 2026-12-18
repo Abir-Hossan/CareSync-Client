@@ -1,6 +1,6 @@
-import Link from 'next/link'
+import {Header,Footer} from '../components/shell'
 import './globals.css'
-import {ThemeProvider,ThemePicker} from '../components/theme'
+import {ThemeProvider} from '../components/theme'
 import type {ReactNode} from 'react'
 
 export const metadata = {title:'CareSync'}
@@ -14,12 +14,9 @@ export default function Layout({children}:{children:ReactNode}) {
     <head><script dangerouslySetInnerHTML={{__html:initialize}} /></head>
     <body className="flex min-h-dvh flex-col" style={{margin:0}}>
       <ThemeProvider>
-        <header className="flex flex-wrap justify-between">
-          <nav aria-label="Main"><Link href="/">CareSync</Link></nav>
-          <ThemePicker/>
-        </header>
+        <Header/>
         <main className="grow">{children}</main>
-        <footer>CareSync</footer>
+        <Footer/>
       </ThemeProvider>
     </body>
   </html>
