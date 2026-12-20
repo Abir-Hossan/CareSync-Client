@@ -91,6 +91,11 @@ test('production shell and isolated shared controls in both modes',{timeout:9000
             '#departments':[0,1562,1280,539],'#how':[0,2101,1280,487],
             '#trust':[0,2588,1280,864],'#about':[0,3452,1280,386],footer:[0,3838,1280,330]
           }
+          // Real results change the height of the featured band. Keep every other geometry check.
+          const height=boxes['#featured'][3]
+          assert.ok(height>=200)
+          for(const selector of ['#departments','#how','#trust','#about','footer']) targets[selector][1]+=height-830
+          targets['#featured'][3]=height
           for(const [selector,box] of Object.entries(targets)){
             if(box.some((value,i)=>Math.abs(value-boxes[selector][i])>1)) failures.push([mode,selector,boxes[selector],box])
           }

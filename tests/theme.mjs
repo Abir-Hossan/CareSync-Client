@@ -24,7 +24,7 @@ test('theme, keyboard, reload, layout and hydration', {timeout:45000},async t=>{
   assert.notEqual(await bg(),dark)
   await page.keyboard.press('Tab')
   await page.keyboard.press('Tab')
-  assert.equal(await page.locator(':focus').getAttribute('href'),'#specialists')
+  assert.equal(await page.locator(':focus').getAttribute('href'),'/specialists')
   await page.keyboard.press('Tab')
   for(const href of ['#departments','#how']){
     assert.equal(await page.locator(':focus').getAttribute('href'),href)
@@ -53,6 +53,7 @@ test('theme, keyboard, reload, layout and hydration', {timeout:45000},async t=>{
     if(process.env.CAPTURE) await page.screenshot({path:'docs/phase-01b/explicit-'+width+'.png'})
   }
   await picker.selectOption('light')
+  await page.waitForFunction(()=>localStorage.getItem('caresync.theme')==='light')
   await page.emulateMedia({colorScheme:'dark'})
   await page.addInitScript(()=>{
     window.firstFrame=new Promise(resolve=>{

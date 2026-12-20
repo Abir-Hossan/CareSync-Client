@@ -1,3 +1,4 @@
+import {AccountLinks} from './account-links'
 import Link from 'next/link'
 import {Lettering,Mark} from './artwork'
 
@@ -8,19 +9,19 @@ function Brand({footer=false}:{footer?:boolean}) {
   return <Link href="/" className="brand"><Mark name="brand"/><Lettering node={footer?'4088':'3668'}/></Link>
 }
 
-export function Header(){
+export function Header({directory=false}:{directory?:boolean}){
   return <header><div className="wrap bar">
     <Brand/>
     <nav aria-label="Main">
-      <span aria-current="page">{c[3671]}</span>
-      <a href="#specialists">{c[3673]}</a>
-      <a href="#departments">{c[3675]}</a><a href="#how">{c[3677]}</a>
+      {directory?<Link href="/">{c[3671]}</Link>:<span aria-current="page">{c[3671]}</span>}
+      <Link prefetch={false} href="/specialists" aria-current={directory?"page":undefined}>{c[3673]}</Link>
+      <a href={directory?"/#departments":"#departments"}>{c[3675]}</a><a href={directory?"/#how":"#how"}>{c[3677]}</a>
       <span><Mark name="assistant"/>{c[3682]}</span>
     </nav>
     <div className="actions">
       <ThemePicker/>
-      <Link href="/login" className="button plain">{c[3689]}</Link>
-      <Link href="/register" className="button">{c[3692]}</Link>
+      {directory?<AccountLinks/>:<><Link href="/login" className="button plain">{c[3689]}</Link>
+      <Link href="/register" className="button">{c[3692]}</Link></>}
     </div>
   </div></header>
 }

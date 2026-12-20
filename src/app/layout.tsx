@@ -1,4 +1,5 @@
 import './globals.css'
+import './specialists/specialists.css'
 import {ThemeProvider} from '../components/theme'
 import type {ReactNode} from 'react'
 

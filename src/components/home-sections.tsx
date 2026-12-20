@@ -1,13 +1,8 @@
-import Image from 'next/image'
+import Link from 'next/link'
+import {SpecialistCard} from './specialist'
+import type {Summary} from '../config/specialists'
 import {Lettering,Mark} from './artwork'
-import {Button} from './controls'
 import c from './copy.json'
-
-const specialists = [
-  ['elena-vance', c[3779], '3781'],
-  ['marcus-sterling', c[3817], '3819'],
-  ['nadia-al-mansoor', c[3855], '3857']
-] as const
 
 const departments = [
   ['heart', c[3892], c[3894]], ['brain', c[3901], c[3903]],
@@ -33,28 +28,15 @@ const metrics = [
 function SectionTitle({node,summary}:{node:'3757'|'3882'|'3944',summary:string}) {
   return <div className="section-title">
     <div><h2><Lettering node={node}/></h2><p className="summary">{summary}</p></div>
-    {node==='3757' && <Button className="outline" disabled>{c[3762]}</Button>}
+    {node==='3757' && <Link prefetch={false} href="/specialists" className="button outline">{c[3762]}</Link>}
   </div>
 }
 
-function Featured(){
+function Featured({specialists}:{specialists?:Summary[]}){
   return <section className="band tint" id="featured"><div className="wrap">
-    <SectionTitle node="3757" summary={c[3759]}/>
-    <div className="tiles">
-      {specialists.map(([photo,field,title])=>
-        <article key={field} className="panel profile">
-          <Image src={`/images/${photo}.png`} alt="" width={888} height={1189}/>
-          <div className="profile-body">
-            <div className="status"><span><Mark name="check"/>{c[3774]}</span><small>{c[3776]}</small></div>
-            <div className="details"><strong>{field}</strong><h3><Lettering node={title}/></h3><p>{c[3783]}</p></div>
-            <div className="availability">
-              <p><Mark name="star"/>{c[3789]}</p>
-              <p><Mark name="video"/>{c[3794]}</p>
-            </div>
-          </div>
-          <div className="profile-actions"><Button disabled className="outline">{c[3798]}</Button><Button disabled>{c[3801]}</Button></div>
-        </article>)}
-    </div>
+    <SectionTitle node="3757" summary="Browse verified profiles, consultation fees and published availability."/>
+    {specialists?.length?<div className="tiles">{specialists.map(s=><SpecialistCard key={s._id} s={s}/>)}</div>:
+      <p className="panel" role="status">{specialists?'No specialists published yet.':'The specialist directory is temporarily unavailable.'}</p>}
   </div></section>
 }
 
@@ -85,9 +67,9 @@ function Trust(){
   </div></section>
 }
 
-export function HomeSections(){
+export function HomeSections({specialists}:{specialists?:Summary[]}){
   return <>
-    <Featured/>
+    <Featured specialists={specialists}/>
     <section className="band" id="departments"><div className="wrap">
       <SectionTitle node="3882" summary={c[3884]}/>
       <div className="tiles">
