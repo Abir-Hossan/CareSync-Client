@@ -3,11 +3,12 @@
 import {useEffect,useState,type FormEvent} from 'react'
 import Link from 'next/link'
 import {DownloadNotes} from './consultations'
+import {money} from '../config/currency'
+import {capabilities} from '../config/capabilities'
 import {visits,VisitError,visitTime,type Receipt,type Schedule} from '../config/visits'
 
 type ListItem=Receipt & {patientName?:string,paymentStatus?:string,stage?:string}
 type List={items:ListItem[],more:boolean}
-const money=(cents:number)=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(cents/100)
 const message=(e:unknown)=>e instanceof Error?e.message:'CareSync is temporarily unavailable.'
 
 function Problem({error}:{error:unknown}){
@@ -33,6 +34,8 @@ function Checkout({reference}:{reference:string}){
     </form></details>
 }
 export function AppointmentList({doctor=false}:{doctor?:boolean}={}){
+  const [online,setOnline]=useState(false)
+  useEffect(()=>{const c=new AbortController();capabilities(c.signal).then(v=>setOnline(v.payments)).catch(()=>{});return ()=>c.abort()},[])
   const [view,setView]=useState('upcoming')
   const [page,setPage]=useState(1)
   const [list,setList]=useState<List|null>(null)
@@ -61,21 +64,21 @@ export function AppointmentList({doctor=false}:{doctor?:boolean}={}){
         aria-pressed={v===view} onClick={()=>{setView(v);setPage(1);setCancel('')}}>{v[0].toUpperCase()+v.slice(1)}</button>)}
     </div>
     {error?<><Problem error={error}/><button className="outline" onClick={()=>setRevision(n=>n+1)}>Retry</button></>:
-      !list?<p role="status">Loading appointments…</p>:!list.items.length?<p className="panel" role="status">No {view} appointments.</p>:
+      !list?<p role="status">Loading appointments…</p>:!list.items.length?<div className="panel" role="status"><h3>No {view} appointments.</h3>{view==='upcoming'&&<><p>{doctor?'Offer clinic times to receive bookings.':'Find a specialist and book your next visit.'}</p><Link className="button outline" href={doctor?'/schedule':'/specialists'}>{doctor?'Manage schedule':'Find a specialist'}</Link></>}</div>:
       list.items.map(a=><article key={a.reference} className="panel visit-card">
         <div className="visit-card-info"><div className="split"><h2>{a.patientName||a.specialist||'Appointment'}</h2><span>{a.stage??a.state}</span></div>
         <p>{visitTime(a.startAt,a.venue.timeZone)} · {a.venue.timeZone}</p>
         <p>{a.venue.name} · {a.venue.address}</p>
-        {a.feeCents!=null&&<p>{money(a.feeCents)} · {a.paymentStatus??(a.state==='pending'?'Payment required':'Payment at clinic')}</p>}
+        {a.feeCents!=null&&<p>{money(a.feeCents,a.currency)} · {a.paymentStatus??(a.state==='pending'?'Payment required':'Payment at clinic')}</p>}
         <p>Reference {a.reference}</p></div><div className="visit-card-actions">{a.stage==='completed'&&<DownloadNotes reference={a.reference}/>}
-        {view==='upcoming'&&!doctor&&a.feeCents>0&&a.paymentStatus!=='paid'&&<Checkout reference={a.reference}/>}
+        {view==='upcoming'&&!doctor&&a.feeCents>0&&a.paymentStatus!=='paid'&&online&&<Checkout reference={a.reference}/>}
         {view==='upcoming'&&!doctor&&a.feeCents!=null&&!['paid','pending'].includes(a.paymentStatus??'')&&(cancel===a.reference?
           <div className="calls"><span>Cancel this appointment?</span>
             <button disabled={busy} onClick={()=>confirm(a.reference)}>Yes, cancel</button>
             <button className="outline" disabled={busy} onClick={()=>setCancel('')}>Keep appointment</button></div>:
           <button className="outline" onClick={()=>setCancel(a.reference)}>Cancel appointment</button>)}</div>
       </article>)}
-    {list&&<div className="calls">
+    {list&&(page>1||list.more)&&<div className="calls">
       <button className="outline" disabled={page===1} onClick={()=>setPage(p=>p-1)}>Previous</button>
       <span>Page {page}</span><button className="outline" disabled={!list.more} onClick={()=>setPage(p=>p+1)}>Next</button>
     </div>}
