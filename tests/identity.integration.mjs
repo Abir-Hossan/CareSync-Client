@@ -17,7 +17,7 @@ test('Next and Express: registration, login, session, logout, recovery and respo
     CLIENT_URL:base,ALLOWED_ORIGINS:base,LOG_LEVEL:'error',NODE_ENV:'test'})
   let resetLink
   const store=process.env.CARESYNC_LIVE==='1'?await liveStore(t):memory()
-  const api=createApp(settings,store,async(_,url)=>{resetLink=url}).listen(4000,'127.0.0.1')
+  const api=createApp(settings,store,async(_,url)=>{resetLink=url}).listen(Number(process.env.CARESYNC_TEST_API_PORT||4000),'127.0.0.1')
   await once(api,'listening')
   t.after(()=>api.close())
   const server=spawn(process.execPath,['node_modules/next/dist/bin/next','start','-H','127.0.0.1','-p','3345'])
@@ -40,6 +40,9 @@ test('Next and Express: registration, login, session, logout, recovery and respo
   await page.waitForURL(base+'/login')
   for(const path of ['/login','/register']){
     await visit(path)
+    assert.equal(await page.locator('.view-switch').count(),0,'No development-only state control in production')
+    assert.equal(await page.getByRole('button',{name:path==='/login'?'Continue with Google':'Register with Google'}).isDisabled(),true)
+    if(path==='/login')await page.getByRole('link',{name:'Forgot password?'}).waitFor()
     await page.addScriptTag({path:'node_modules/axe-core/axe.min.js'})
     for(const colorScheme of ['light','dark']){
       await page.emulateMedia({colorScheme})
@@ -82,12 +85,12 @@ test('Next and Express: registration, login, session, logout, recovery and respo
   await page.waitForURL(base+'/account')
   await page.getByText(email).waitFor()
   assert.ok(!(await page.evaluate(()=>document.cookie)).includes('caresync='))
-  const updated=await page.evaluate(async()=>{
-    const response=await fetch('http://127.0.0.1:4000/api/auth/me',{
+  const updated=await page.evaluate(async port=>{
+    const response=await fetch('http://127.0.0.1:'+port+'/api/auth/me',{
       method:'PATCH',credentials:'include',headers:{'X-CareSync':'1','Content-Type':'application/json'},
       body:JSON.stringify({fullName:'Updated Browser User'})})
     return response.status
-  })
+  },Number(process.env.CARESYNC_TEST_API_PORT||4000))
   assert.equal(updated,200)
   await page.reload()
   await page.getByText('Updated Browser User').waitFor()

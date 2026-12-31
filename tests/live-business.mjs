@@ -111,7 +111,7 @@ try{
   await page.getByRole('button',{name:'Sign in',exact:true}).click()
   await page.waitForURL('**/account')
   await page.goto(origin+'/specialists?q=Unmatched')
-  await page.getByText('No specialists found').waitFor()
+  await page.getByText('No specialists match your search').waitFor()
   await page.goto(origin+'/specialists?q=Cardiology&location=Test%20City')
   await page.getByText('Dr. Synthetic').waitFor()
   await page.getByText('View Profile',{exact:true}).click()

@@ -48,7 +48,7 @@ test('theme, keyboard, reload, layout and hydration', {timeout:45000},async t=>{
   await page.reload()
   await page.waitForLoadState('networkidle')
   assert.equal(await page.evaluate(()=>window.firstFrame),await bg())
-  await page.waitForFunction(()=>document.querySelector('.theme select').value==='dark')
+  await page.waitForFunction(()=>document.querySelector('.theme select').value==='dark'&&document.documentElement.dataset.theme==='dark')
   assert.equal(await bg(),dark)
   for(const width of [360,390,768,1024,1280,1440]){
     await page.setViewportSize({width,height:800})
@@ -71,6 +71,7 @@ test('theme, keyboard, reload, layout and hydration', {timeout:45000},async t=>{
   await page.waitForLoadState('networkidle')
   assert.equal(await page.evaluate(()=>window.firstFrame),await bg())
   assert.notEqual(await bg(),dark)
+  await page.waitForFunction(()=>document.querySelector('.theme select').value==='light'&&document.documentElement.dataset.theme==='light')
   if(process.env.CAPTURE) await page.screenshot({path:'docs/phase-01b/explicit-light.png'})
   assert.deepEqual(errors,[])
 })
