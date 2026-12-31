@@ -2,18 +2,21 @@
   "name": "caresync-client",
   "private": true,
   "type": "module",
+  "engines": { "node": "24.x" },
+  "packageManager": "npm@11.21.3",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint src --max-warnings=0",
     "typecheck": "tsc --noEmit",
-    "test": "node scripts/images.mjs && node --test tests/dashboard.mjs tests/assets.mjs tests/theme.mjs tests/visual.mjs",
+    "test": "node scripts/images.mjs && node --test tests/api-config.mjs tests/dashboard.mjs tests/assets.mjs tests/theme.mjs tests/visual.mjs",
     "test:identity:mongo": "node --test tests/identity.live.mjs",
     "test:specialists": "node --test tests/specialists.mjs",
     "test:responsive": "node --test tests/responsive.mjs",
     "test:live:business": "node tests/live-business.mjs",
-    "test:identity": "node --test tests/identity.integration.mjs"
+    "test:identity": "node --test tests/identity.integration.mjs",
+    "test:staging:browser": "node --test tests/staging.browser.mjs"
   },
   "dependencies": {
     "next": "15.5.29",
