@@ -6,7 +6,7 @@ export function Feedback({total,departments,reviews}:{total:number,departments:n
   const review=reviews[index%reviews.length]
   return <section className="band"><div className="wrap">
     <h2>CareSync directory</h2>
-    <p>{total} verified specialists offering in-person visits · {departments} departments across the directory</p>
+    <p>{total} verified specialists offering in-person visits · {departments} departments with published in-person specialists</p>
     {review&&<article className="panel">
       <h3>Recent patient feedback</h3>
       <div aria-live="polite"><blockquote>{review.text}</blockquote><p>{review.score} / 5 · {review.date}</p></div>

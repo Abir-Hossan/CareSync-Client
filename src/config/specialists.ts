@@ -12,7 +12,7 @@ export type Specialist=Summary & {
   offers:{at:string,slotId:string,terms:string,venue:Venue}[]
 }
 export type Venue={name:string,address:string,timeZone:string}
-export type Results={feedback?:Specialist['reviews'],total:number,page:number,pageSize:number,items:Summary[],departments:string[]}
+export type Results={feedback?:Specialist['reviews'],total:number,publishedTotal?:number,page:number,pageSize:number,items:Summary[],departments:string[]}
 export type Params=Record<string,string|string[]|undefined>
 export const keys=['q','location','mode','min','max','department','date','sort','page'] as const
 export type Filters=Partial<Record<typeof keys[number],string>>

@@ -1,6 +1,6 @@
 import {apiBase} from './api.mjs'
 
-export type Account={id:string,fullName:string,email:string,role:string,accountStatus:string}
+export type Account={id:string,fullName:string,email:string,role:string,accountStatus:string,createdAt?:string}
 export async function auth(action:'register'|'login'|'me'|'logout'|'forgot-password'|'reset-password',
   body?:Record<string,string>,signal?:AbortSignal):Promise<Account|null>{
   const response=await fetch(apiBase()+'/auth/'+action,{

@@ -39,3 +39,17 @@ npm.cmd run dev -- -H 127.0.0.1
 ```
 
 Open `http://127.0.0.1:3000`. The API example uses `http://127.0.0.1:4000/api`. For production-mode local verification, run `npm.cmd run build` and `npm.cmd start -- -H 127.0.0.1` instead. Use the same hostname for browser and API so cookie authentication works. The admin clinic form now supplies the venue address, city and IANA time zone required for booking; reviewed doctor publication is a trusted Server CLI workflow documented in its README. No provider credentials are necessary for local account, clinic management or in-person scheduling. External authentication, image hosting, assistant responses, online payment and refund settlement require valid provider setup.
+
+## Provider availability and published-directory status (31 December 2026)
+
+The current local application uses live local API data for published specialist results, clinic listings and role dashboards. Homepage care-category tiles are curated navigation, not a count of active departments. Login, recovery, assistant and online-payment controls use `GET /api/capabilities`; an unavailable control does not imply an external verification attempt. Configuration flags indicate availability only, not provider health. Consultation and sandbox fees are denominated in USD.
+
+For isolated production browser tests when port 4000 is occupied, choose a free loopback API port, set `CARESYNC_TEST_API_PORT` to that number and `NEXT_PUBLIC_API_URL` to the same origin plus `/api` before `npm.cmd run build`. Run the existing dashboard, specialist and identity suites against an isolated MongoDB replica set. Restore the normal API URL and rebuild after testing. Never stop another user's process to obtain a free port.
+
+## Assigned-clinic maintenance
+
+An active clinic operator can edit the public description of their own assigned active clinic from the Clinic activity dashboard. The existing protected API validates the assignment and description; doctors, patients and unassigned operators cannot edit it. Department labels come from reviewed doctor listings, not a separate editable department registry. Clinic creation creates an active venue; assignment is performed by an administrator.
+
+## Standard-port readiness check
+
+When the documented local stack is already running, build the Client for `http://127.0.0.1:4000/api` and run `node tests/standard-readiness.mjs` with the existing Chromium installed. This read-only browser/API check validates public routes, responsive layout, persistent theme controls, unavailable providers, the published directory contract and unauthenticated access denial. It reports whether the running layout chunk matches the local build and does not create accounts or change the persistent database. Use the Server's `node tests/local-startup.mjs` separately for a clean startup against a disposable test database with the standard ports free.

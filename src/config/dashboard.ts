@@ -7,3 +7,5 @@ export function dashboardPath(role:string){
     default:return '/account'
   }
 }
+
+export function roleLabel(role:string){return ({ADMIN:'Administrator',PATIENT:'Patient',DOCTOR:'Doctor',CLINIC_OPERATOR:'Clinic operator'} as Record<string,string>)[role]??'Account'}

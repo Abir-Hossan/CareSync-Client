@@ -9,9 +9,14 @@ import {pilot} from '../../CareSync-Server/tests/pilot.mjs'
 import {evidence} from '../../CareSync-Server/tests/evidence.mjs'
 
 test('role dashboards and private settings using a loopback API',{timeout:100000},async t=>{
-  const {base,doctor,patient,account,store,call,clinicId,time}=await pilot(t,4000)
+  const {base,doctor,patient,account,store,call,clinicId,time}=await pilot(t,Number(process.env.CARESYNC_TEST_API_PORT||4000))
   const operator=await account('CLINIC_OPERATOR')
   await store.operators.insertOne({_id:randomUUID(),userId:operator.id,clinicId})
+  const otherClinic=randomUUID()
+  await store.clinics.insertOne({_id:otherClinic,status:'active',name:'Unassigned clinic fixture',description:'Original fixture'})
+  assert.equal((await call(operator,'clinics/'+otherClinic,'PATCH',{description:'Forbidden edit'})).status,403)
+  assert.equal((await call(doctor,'clinics/'+clinicId,'PATCH',{description:'Forbidden edit'})).status,403)
+  assert.equal((await call(patient,'clinics/'+clinicId,'PATCH',{description:'Forbidden edit'})).status,403)
   assert.equal((await call(doctor,'availability','POST',{clinicId,at:time(2)})).status,201)
   const offer=(await call(null,'specialists/'+doctor.profileId)).data.offers[0]
   const booking=await call(patient,'appointments','POST',{profileId:doctor.profileId,slotId:offer.slotId,terms:offer.terms,requestId:randomUUID()})
@@ -63,6 +68,21 @@ test('role dashboards and private settings using a loopback API',{timeout:100000
     }
     if(actor===doctor||actor===operator){
       await page.locator('#monthly').getByText('1 visits',{exact:true}).waitFor()
+      await page.locator('#clinic-association').getByText('Test Clinic',{exact:true}).waitFor()
+      if(actor===doctor){
+        await page.locator('#clinic-association').getByText(/Published listing/).waitFor()
+        assert.equal(await page.getByRole('button',{name:'Save clinic description'}).count(),0)
+      }else{
+        assert.equal(await page.locator('#clinic-association').getByText('Unassigned clinic fixture').count(),0)
+        await page.getByLabel('Public clinic description').fill('Updated synthetic clinic description')
+        await page.getByRole('button',{name:'Save clinic description'}).click()
+        await page.getByText('Clinic description saved.').waitFor()
+        assert.equal((await store.clinics.findOne({_id:clinicId})).description,'Updated synthetic clinic description')
+        assert.equal((await store.clinics.findOne({_id:otherClinic})).description,'Original fixture')
+        await page.reload()
+        await page.getByLabel('Public clinic description').waitFor()
+        assert.equal(await page.getByLabel('Public clinic description').inputValue(),'Updated synthetic clinic description')
+      }
     }
     if(path==='admin'){
       await page.getByRole('button',{name:'Manage accounts and clinics'}).click()

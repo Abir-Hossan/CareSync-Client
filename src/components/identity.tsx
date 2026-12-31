@@ -3,10 +3,11 @@ import {useState,useEffect,type FormEvent,useRef} from 'react'
 import Link from 'next/link'
 import {apiBase} from '../config/api.mjs'
 import {imageData} from '../config/image'
-import {dashboardPath} from '../config/dashboard'
+import {dashboardPath,roleLabel} from '../config/dashboard'
 import Image from 'next/image'
 import {useRouter} from 'next/navigation'
 import {auth,type Account} from '../config/auth'
+import {capabilities,type Capabilities} from '../config/capabilities'
 import {ThemePicker} from './theme'
 import {Field,Button} from './controls'
 import {Mark,Lettering} from './artwork'
@@ -28,8 +29,15 @@ export function Identity({mode}:{mode:Mode}){
   const [notice,setNotice]=useState('')
   const [account,setAccount]=useState<Account|null>(null)
   const [visible,setVisible]=useState(false)
+  const [services,setServices]=useState<Capabilities>()
   const token=useRef('')
   const router=useRouter()
+  useEffect(()=>{
+    if(!['login','register','forgot'].includes(mode))return
+    const controller=new AbortController()
+    capabilities(controller.signal).then(setServices).catch(()=>{})
+    return ()=>controller.abort()
+  },[mode])
 
   useEffect(()=>{
     const google=new URLSearchParams(location.search).get('google')
@@ -54,7 +62,7 @@ export function Identity({mode}:{mode:Mode}){
 
   async function submit(event:FormEvent<HTMLFormElement>){
     event.preventDefault()
-    if(busy)return
+    if(busy||(mode==='forgot'&&!services?.recovery))return
     const data=new FormData(event.currentTarget)
     const read=(key:string)=>String(data.get(key)||'')
     const email=read('email').trim(),password=read('password')
@@ -98,19 +106,19 @@ export function Identity({mode}:{mode:Mode}){
       <ThemePicker/>
       {mode==='account'&&<Link href="/" className="account-home">Back to Home</Link>}
       <div className={register?'identity-form registration':'identity-form'}>
-        {login&&<div className="view-switch"><label htmlFor="view">Auth &amp; account state</label>
+        {login&&process.env.NODE_ENV==='development'&&<div className="view-switch"><label htmlFor="view">Auth &amp; account state</label>
           <select id="view" value="login" onChange={e=>router.push(e.target.value==='forgot'?'/forgot':'/login')}>
             <option value="login">Default Login</option><option value="forgot">Password recovery</option>
           </select></div>}
         <form method="post" onSubmit={submit} aria-busy={busy}>
-          {register&&<div className="view-switch"><span>Registration &amp; account state</span><span>{role==='PATIENT'?'Patient Registration':'Professional application'}</span></div>}
+          {register&&process.env.NODE_ENV==='development'&&<div className="view-switch"><span>Registration &amp; account state</span><span>{role==='PATIENT'?'Patient Registration':'Professional application'}</span></div>}
           <div><h1>{login||register?<Lettering node={login?'5227':'5309'}/>:headings[mode]}</h1>
             {login&&<p>Access your Patient, Doctor / Clinic Operator, or Admin workspace.</p>}
             {register&&<p>Select your account type to begin. Public Admin registration is disabled.</p>}
           </div>
           {error&&<p role="alert">{error}</p>}
           {notice?<p role="status">{notice}</p>:mode==='account'?<>
-            {account?<><div className="account-summary"><strong>{account.fullName}</strong><p>{account.email}</p><small>{account.role.replaceAll('_',' ')}</small></div><Link href={dashboardPath(account.role)}>Open dashboard</Link><Link href="/settings">Edit profile</Link>
+            {account?<><div className="account-summary"><strong>{account.fullName}</strong><p>{account.email}</p><small className="account-role">{roleLabel(account.role)}</small></div><Link href={dashboardPath(account.role)}>Open dashboard</Link><Link href="/settings">Edit profile</Link>
               {(account.role==='PATIENT'||account.role==='DOCTOR')&&<Link href="/appointments">View appointments</Link>}
               {account.role==='DOCTOR'&&<Link href="/schedule">Manage schedule</Link>}
               <Button type="submit" disabled={busy}>{busy?'Signing out…':'Sign out'}</Button></>:!error&&<p role="status">Checking session…</p>}
@@ -127,7 +135,7 @@ export function Identity({mode}:{mode:Mode}){
                 <label>License image (PNG or JPEG)<input required type="file" name="credential" accept="image/png,image/jpeg"/></label>
               </>}
             </>}
-            {(register||login)&&<button type="button" className="outline" onClick={()=>location.assign(apiBase()+"/auth/google")}><Mark name="google"/>{register?'Register with Google':'Continue with Google'}</button>}
+            {(login||(register&&role==='PATIENT'))&&<><button type="button" className="outline" disabled={!services?.google} onClick={()=>location.assign(apiBase()+"/auth/google")}><Mark name="google"/>{register?'Register with Google':'Continue with Google'}</button>{!services?.google&&<p className="rules">Google sign-in is currently unavailable. Use email instead.</p>}</>}
             {login&&<p className="center">or sign in with email</p>}
             {register&&<div className="pair">
               <Field label="Full name *" name="fullName" id="fullName" required minLength={2} maxLength={100} autoComplete="name"/>
@@ -136,16 +144,17 @@ export function Identity({mode}:{mode:Mode}){
             {!reset&&<Field label="Email address" id="email" name="email" type="email" autoComplete="email" required maxLength={254}/>}
             {mode!=='forgot'&&<>
               <div className={login?'password-row':'pair'}>
-                {login&&<Link href="/forgot">Forgot password?</Link>}
+                {login&&(services?.recovery?<Link href="/forgot">Forgot password?</Link>:<p className="rules">Password recovery delivery is currently unavailable.</p>)}
                 <div className="secret"><Field label="Password" name="password" id="password" required type={visible?'text':'password'}
                   minLength={login?1:15} pattern={login?undefined:'(?=.*[a-z])(?=.*[A-Z]).{15,128}'}
-                  maxLength={128} autoComplete={login?'current-password':'new-password'}/><button type="button" aria-pressed={visible} aria-label="Show passwords" onClick={()=>setVisible(!visible)}><Mark name="eye"/></button></div>
+                  maxLength={128} autoComplete={login?'current-password':'new-password'}/><button type="button" aria-pressed={visible} aria-label={visible?'Hide passwords':'Show passwords'} onClick={()=>setVisible(!visible)}><Mark name="eye"/></button></div>
                 {!login&&<Field label="Confirm password" id="confirm" name="confirm" required type={visible?'text':'password'} autoComplete="new-password"/>}
               </div>
 
               {!login&&<p className="rules">Use 15–128 characters with uppercase and lowercase letters.</p>}
             </>}
-            <Button type="submit" disabled={busy}>{busy?'Please wait…':login?'Sign in':register?role==='PATIENT'?'Create Patient Account':'Submit application':reset?'Change password':'Request reset link'}</Button>
+            {mode==='forgot'&&!services?.recovery&&<p role="status">Password recovery delivery is currently unavailable. Please contact CareSync support.</p>}
+            <Button type="submit" disabled={busy||(mode==='forgot'&&!services?.recovery)}>{busy?'Please wait…':login?'Sign in':register?role==='PATIENT'?'Create Patient Account':'Submit application':reset?'Change password':'Request reset link'}</Button>
           </>}
           {mode!=='account'&&<p className="center">{login?<>New to CareSync? <Link href="/register">Create an account</Link></>:<Link href="/login">Sign in</Link>}</p>}
         </form>

@@ -24,7 +24,7 @@ test('public directory and profile with isolated development fixtures', {timeout
   const api=createServer(async(req,res)=>{
     if(req.url?.split('?')[0]==='/api/specialists')await gate.promise
     app(req,res)
-  }).listen(4000,'127.0.0.1')
+  }).listen(Number(process.env.CARESYNC_TEST_API_PORT||4000),'127.0.0.1')
   await once(api,'listening')
   t.after(()=>api.close())
   const server=spawn(process.execPath,['node_modules/next/dist/bin/next','start','-H','127.0.0.1','-p','3350'])
@@ -46,7 +46,7 @@ test('public directory and profile with isolated development fixtures', {timeout
   try{
     await page.getByText('Loading specialist information…').waitFor({timeout:4000})
   }finally{gate.resolve()}
-  await page.getByText('No specialists found').waitFor()
+  await page.getByText('No published specialists yet').waitFor()
   const clinic=randomUUID()
   await store.clinics.insertOne({_id:clinic,status:'active',name:'Development Clinic',city:'London'})
   const people=['Elena Vance','Marcus Sterling','Nadia Al Mansoor','Priya Nair','Henrik Lindqvist','Claire Beaumont','Test Physician']
@@ -85,7 +85,7 @@ test('public directory and profile with isolated development fixtures', {timeout
   await page.locator('input[type=date]').fill('2099-06-21')
   assert.equal(await page.locator('[name=mode]').inputValue(),'in-person')
   await navigate(()=>page.getByText('Apply filters').click())
-  await page.getByText('No specialists found').waitFor()
+  await page.getByText('No specialists match your search').waitFor()
   await navigate(()=>page.getByText('Clear all').click())
   await page.getByText('Showing 1–6 of 7 verified specialists').waitFor()
   await visit('/specialists?sort=fee')
@@ -112,7 +112,7 @@ test('public directory and profile with isolated development fixtures', {timeout
   assert.equal(await page.getByPlaceholder(/migraine/).inputValue(),'Elena')
   await page.locator('[name=max]').fill('10')
   await navigate(()=>page.getByText('Apply filters').click())
-  await page.getByText('No specialists found').waitFor()
+  await page.getByText('No specialists match your search').waitFor()
   await visit('/specialists/'+randomUUID())
   await page.getByText('Profile unavailable').waitFor()
   api.close()

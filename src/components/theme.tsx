@@ -1,15 +1,25 @@
 'use client'
 import {Mark} from './artwork'
-import {createContext,useContext,useEffect,useState,type ReactNode} from 'react'
+import {createContext,useContext,useLayoutEffect,useState,type ReactNode} from 'react'
 
 type Choice = 'light' | 'dark' | 'system'
 const Theme = createContext<{choice:Choice,select:(value:Choice)=>void} | null>(null)
 
 export function ThemeProvider({children}:{children:ReactNode}) {
   const [choice,setChoice] = useState<Choice>('system')
-  useEffect(()=>{
-    const saved = document.documentElement.dataset.theme
-    if(saved==='dark'||saved==='light') setChoice(saved)
+  useLayoutEffect(()=>{
+    // The inline head script handles the first paint. Reconcile the persisted
+    // choice after hydration, even if the document attribute was replaced.
+    const root=document.documentElement
+    let saved=root.dataset.theme
+    try { saved=localStorage.getItem('caresync.theme')??saved } catch { /* Private storage unavailable */ }
+    if(saved==='dark'||saved==='light'){
+      root.dataset.theme=saved
+      setChoice(saved)
+    }else if(saved==='system'){
+      delete root.dataset.theme
+      setChoice('system')
+    }
   },[])
   function select(value:Choice) {
     document.documentElement.dataset.theme = value
