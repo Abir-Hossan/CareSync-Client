@@ -1,0 +1,29 @@
+[
+  {
+    "name": "Header",
+    "sourceY": 0,
+    "clientY": 0,
+    "width": 1280,
+    "height": 77,
+    "changedPixels": 8426,
+    "total": 98560
+  },
+  {
+    "name": "Hero and search",
+    "sourceY": 77,
+    "clientY": 77,
+    "width": 1280,
+    "height": 655,
+    "changedPixels": 195235,
+    "total": 838400
+  },
+  {
+    "name": "Footer",
+    "sourceY": 3838,
+    "clientY": 732,
+    "width": 1280,
+    "height": 330,
+    "changedPixels": 32292,
+    "total": 422400
+  }
+]

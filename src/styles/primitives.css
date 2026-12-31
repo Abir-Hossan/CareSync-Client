@@ -1,0 +1,19 @@
+/* Observed paints and typefaces, indexed in docs/phase-01b/observations.json */
+:root {
+  --forest: #173d35;
+  --pine: #214b40;
+  --brass: #c4a66a;
+  --cream: #f8f6f0;
+  --linen: #f3f1ea;
+  --white: #fff;
+  --charcoal: #242824;
+  --slate: #414846;
+  --sage: #c8cfc8;
+  --mint: #dce6dc;
+  --seafoam: #a7cfc3;
+  --steel: #777d78;
+  --red: #ba1a1a;
+  --display: Cormorant, serif;
+  --sans: "PT Sans", "CareSync fallback", Arial, sans-serif;
+  --mono: "PT Mono", monospace;
+}

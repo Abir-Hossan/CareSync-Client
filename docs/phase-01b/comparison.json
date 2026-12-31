@@ -1,0 +1,135 @@
+{
+  "total": {
+    "pixels": 5335040,
+    "exactDifferences": 681136,
+    "over16": 280046,
+    "meanAbsoluteChannelError": 4.6161
+  },
+  "photo": {
+    "before": {
+      "pixels": 251160,
+      "exactDifferences": 161214,
+      "over16": 2827,
+      "meanAbsoluteChannelError": 1.5047
+    },
+    "after": {
+      "pixels": 251160,
+      "exactDifferences": 161214,
+      "over16": 2827,
+      "meanAbsoluteChannelError": 1.5047
+    }
+  },
+  "results": [
+    {
+      "name": "Header",
+      "y": 0,
+      "height": 77,
+      "before": {
+        "pixels": 98560,
+        "exactDifferences": 8426,
+        "over16": 6618,
+        "meanAbsoluteChannelError": 6.9586
+      },
+      "after": {
+        "pixels": 98560,
+        "exactDifferences": 5901,
+        "over16": 4939,
+        "meanAbsoluteChannelError": 4.195
+      }
+    },
+    {
+      "name": "Hero and search",
+      "y": 77,
+      "height": 655,
+      "before": {
+        "pixels": 838400,
+        "exactDifferences": 195235,
+        "over16": 29594,
+        "meanAbsoluteChannelError": 3.3762
+      },
+      "after": {
+        "pixels": 838400,
+        "exactDifferences": 189873,
+        "over16": 25828,
+        "meanAbsoluteChannelError": 2.666
+      }
+    },
+    {
+      "name": "Featured",
+      "y": 732,
+      "height": 830,
+      "before": null,
+      "after": {
+        "pixels": 1062400,
+        "exactDifferences": 254053,
+        "over16": 43838,
+        "meanAbsoluteChannelError": 3.5299
+      }
+    },
+    {
+      "name": "Departments",
+      "y": 1562,
+      "height": 539,
+      "before": null,
+      "after": {
+        "pixels": 689920,
+        "exactDifferences": 39581,
+        "over16": 33855,
+        "meanAbsoluteChannelError": 4.0705
+      }
+    },
+    {
+      "name": "How it works",
+      "y": 2101,
+      "height": 487,
+      "before": null,
+      "after": {
+        "pixels": 623360,
+        "exactDifferences": 41456,
+        "over16": 37342,
+        "meanAbsoluteChannelError": 5.5249
+      }
+    },
+    {
+      "name": "Trust",
+      "y": 2588,
+      "height": 864,
+      "before": null,
+      "after": {
+        "pixels": 1105920,
+        "exactDifferences": 81319,
+        "over16": 72162,
+        "meanAbsoluteChannelError": 5.7626
+      }
+    },
+    {
+      "name": "About and contact",
+      "y": 3452,
+      "height": 386,
+      "before": null,
+      "after": {
+        "pixels": 494080,
+        "exactDifferences": 38315,
+        "over16": 34221,
+        "meanAbsoluteChannelError": 6.5486
+      }
+    },
+    {
+      "name": "Footer",
+      "y": 3838,
+      "height": 330,
+      "before": {
+        "pixels": 422400,
+        "exactDifferences": 32292,
+        "over16": 29516,
+        "meanAbsoluteChannelError": 5.958
+      },
+      "after": {
+        "pixels": 422400,
+        "exactDifferences": 30638,
+        "over16": 27861,
+        "meanAbsoluteChannelError": 5.6047
+      }
+    }
+  ]
+}

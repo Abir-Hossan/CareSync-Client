@@ -1,0 +1,146 @@
+.dash {display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+.dash h2 {font-size:1.35rem;line-height:1.35;margin-top:16px}
+.dash > a,.dash > button {justify-self:start}
+.dash > a:not(.button),.dash summary {color:var(--brand);cursor:pointer;font-weight:700}
+.dash-grid {display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.dash article {padding:22px;background:var(--card);border:1px solid var(--field);border-radius:16px}
+.dash article strong {display:block;margin:10px 0;font-size:1.6rem;line-height:1.3}
+.dash summary {padding:12px 0}
+.dash details button {margin-block:4px}
+.dash input,.dash textarea {display:block;width:100%;max-width:650px;font:inherit;padding:12px;background:var(--card);color:var(--text);border:1px solid var(--field);border-radius:8px}
+.dash textarea {resize:vertical}
+.dash select {max-width:100%;min-height:44px;background:var(--card);color:var(--text)}
+.management-page:has(.role-nav){max-width:1280px;padding-block:36px 72px}
+.dash:has(>.role-nav){grid-template-columns:224px minmax(0,1fr);gap:32px;align-items:start}
+.role-nav,.role-body>section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.role-nav{position:sticky;top:16px;padding:14px}
+.role-nav div{padding:10px 10px 18px;border-bottom:1px solid var(--line)}
+.role-nav small{display:block;font:11px/20px var(--mono);color:var(--muted)}
+.role-nav nav{display:grid;gap:4px;margin-top:12px}
+.role-nav nav a{display:block;padding:12px;border-radius:8px;text-align:left}
+.role-nav a:first-child,.role-nav a:hover{background:var(--brand);color:var(--on-brand)}
+.role-body{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.role-body>*{grid-column:1/-1;min-width:0}
+
+.role-body>section h2{margin:0 0 14px;font:600 24px/1.2 var(--display)}
+.role-body>.dash-grid,.role-body>.calls{order:-2;margin:0}
+
+.role-body #appointments,.role-body #queue{order:-1}
+.role-body #income,.role-body #payments,.role-body #inbox,.role-body #accounts{grid-column:auto;align-content:start}
+.role-body #payments:has(article),.role-body #accounts:has(form),.role-body #inbox:has(article){grid-column:1/-1}
+.role-body section{scroll-margin-top:24px}
+@media(max-width:900px){
+  .dash:has(>.role-nav),.role-body{grid-template-columns:minmax(0,1fr);gap:16px}
+  .role-nav{position:static}
+  .role-nav nav{display:flex;flex-wrap:wrap;justify-content:start}
+  .role-nav nav a{padding:10px;font-size:13px}
+
+  .role-body>section{padding:14px}
+}
+
+/* Desktop frame rails and content panels */
+@media(min-width:901px){
+  .dash:has(>.role-nav){grid-template-columns:256px minmax(0,1fr)}
+  .management-page:has(.role-nav){padding-block:48px}
+  .role-body>.monthly{grid-column:1/-1}
+  .role-body #income:only-of-type,.role-body #income:has(+.monthly){grid-column:1/-1}
+}
+.role-body .dash-grid article,.dash.clinics-page article,.dash.about-page article{border-color:var(--line)}
+.role-body>.dash-grid article,.role-body #income>p:first-of-type{font:600 12px/1.6 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.role-body .dash-grid strong,.role-body #income>p:first-of-type{font:600 32px/1.2 var(--display);color:var(--brand);letter-spacing:normal}
+.role-body .dash-grid strong{margin:8px 0 0;text-transform:none}
+.role-body .monthly{gap:12px}
+.role-body .monthly h2,.about-page article h2,.clinics-page article h3{margin:0}
+.dash:is(.clinics-page,.about-page,.assistant-page,.contact-page,.settings-page){align-content:start;padding-block:48px 72px;gap:24px}
+.dash:is(.clinics-page,.about-page){max-width:1280px}
+.about-intro,.contact-page,.assistant-page{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;align-items:start}
+.about-intro{align-items:center}
+.about-intro p,.about-page article p,.assistant-page aside p+p{margin-top:16px}
+.about-intro img{width:100%;height:auto;aspect-ratio:600/442;object-fit:cover;border-radius:16px}
+.clinics-page article{display:grid;gap:12px;justify-items:start;align-content:start}
+.clinics-page .dash-grid:has(article){grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.clinics-page a.outline{background:var(--card);border-color:var(--line);min-height:56px}
+.clinics-page a.outline:hover{background:var(--support-note);color:var(--brand)}
+.dash.assistant-page{max-width:1280px;grid-template-columns:minmax(0,880px) minmax(240px,1fr)}
+.dash.settings-page{max-width:1152px}
+.dash.contact-page{max-width:1280px}
+:is(.assistant-page,.contact-page)>h1{grid-column:1/-1}
+.assistant-page aside{grid-column:2;grid-row:2/5}
+.assistant-page form,.assistant-page [aria-live],.assistant-page>a{grid-column:1}
+:is(.assistant-page,.contact-page,.settings-page) form,.assistant-page aside,.contact-page aside{border-radius:16px;background:var(--card);border:1px solid var(--line);padding:clamp(16px,3vw,32px);min-width:0}
+:is(.assistant-page,.contact-page,.settings-page) form :is(input,textarea){max-width:none;margin-top:8px}
+:is(.assistant-page,.contact-page,.settings-page) form button{justify-self:start}
+.assistant-page aside,.contact-page aside{background:var(--support-note)}
+@media(max-width:800px){
+  .about-intro,.dash.contact-page,.dash.assistant-page{grid-template-columns:minmax(0,1fr)}
+  .assistant-page aside{grid-area:auto}
+  .dash:is(.clinics-page,.about-page,.assistant-page,.contact-page,.settings-page){padding-block:28px 48px;gap:16px}
+}
+
+/* Desktop overview cards and support panels from frames 7 through 12 and 15. */
+
+.role-nav nav a:first-child{background:var(--verified);color:var(--brand);box-shadow:inset 3px 0 var(--brand)}
+.dash.assistant-page aside,.dash.contact-page aside,.about-page article{background:var(--subtle)}
+.contact-page aside,.assistant-page aside{line-height:1.6}
+.contact-page aside h2,.assistant-page aside h2{margin:0 0 12px}
+.clinics-page .dash-grid>a.outline{display:grid;justify-content:stretch;justify-items:start;align-content:space-between;padding:24px;gap:26px;font:600 22px/1.25 var(--display);text-align:left;overflow-wrap:anywhere}
+.clinics-page .dash-grid>a.outline span{font:600 14px/1.5 var(--sans)}
+@media(min-width:801px){
+  .dash.contact-page{grid-template-columns:minmax(0,705fr) minmax(0,495fr);column-gap:32px}
+  .dash.assistant-page{grid-template-columns:minmax(0,880fr) minmax(240px,320fr);column-gap:32px}
+  .dash.contact-page aside,.dash.assistant-page aside{padding:24px}
+  .dash.contact-page form{gap:16px}
+  .about-page .dash-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .contact-page aside{grid-column:2;grid-row:2}
+  .contact-page form{grid-column:1;grid-row:2;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .contact-page form>:nth-child(n+3){grid-column:1/-1}
+  .contact-page form button,.settings-page form button,.assistant-page form button{justify-self:end}
+  .dash.settings-page:has(form){grid-template-columns:minmax(0,725fr) minmax(260px,347fr);column-gap:32px;align-items:start}
+  .dash.settings-page:has(form)>p:first-of-type{grid-column:2;grid-row:3;padding:24px;border-radius:16px;border:1px solid var(--line);background:var(--subtle)}
+  .settings-page form{grid-column:1}
+  .settings-page input[type=file]{min-width:0}
+  .settings-page>:not(form){grid-column:1/-1}
+  .clinics-page .dash-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,222px),1fr))}
+  .dash.clinics-page .dash-grid:has(article){grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+}
+
+.role-heading{order:-3;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;overflow-wrap:anywhere}
+.role-heading h1{font:600 clamp(30px,3vw,40px)/1.12 var(--display);margin:0 0 6px}
+.role-heading p{color:var(--muted)}
+
+/* Existing dashboard content aligned to the desktop reference panels. */
+.role-nav .rail-identity{display:flex;align-items:center;gap:12px;min-width:0;padding:10px 2px 18px}
+.role-nav .rail-identity>span:last-child{min-width:0;overflow-wrap:anywhere}
+.rail-avatar{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--support-note);color:var(--brand);font:600 16px/1 var(--sans);border:1px solid var(--line)}
+.role-heading{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:32px;flex-wrap:wrap}
+.role-heading-copy{flex:1 1 250px;min-width:0}
+.role-heading .role-caption{font:700 12px/1.5 var(--sans);text-transform:uppercase;letter-spacing:.05em;color:var(--brand);margin:0 0 8px}
+.role-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
+.role-actions .button{max-width:100%;text-align:center}
+.role-body #profile-summary{grid-column:auto;align-content:start;gap:8px;overflow-wrap:anywhere}
+.role-body #profile-summary h2{margin-bottom:4px}
+.role-body #profile-summary .button{margin-top:12px;justify-self:start}
+[data-dashboard="patient"] .role-body #appointments,[data-dashboard="doctor"] .role-body #appointments{order:0}
+.role-body .visit-card{display:grid;gap:5px;padding:20px;border-color:var(--line)}
+.role-body .visit-card .split{gap:8px;flex-wrap:wrap;justify-content:flex-start}
+.role-body .visit-card .split h2{font:700 17px/1.4 var(--sans);margin:0}
+.role-body .visit-card .split span{padding:4px 10px;border-radius:20px;background:var(--support-note);color:var(--brand);font-size:12px;text-transform:capitalize}
+.role-body .visit-card-actions>button{justify-self:start}
+@media(min-width:1101px){
+  .role-body .visit-card:has(.visit-card-actions:not(:empty)){grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:center;gap:20px}
+  .role-body .visit-card-actions{justify-items:end;align-content:center}
+  .role-body .visit-card-actions>button{justify-self:end;max-width:100%}
+  .role-body .visit-card-actions .calls{justify-content:flex-end}
+  [data-dashboard="doctor"] .role-body{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+  [data-dashboard="doctor"] .role-body #queue{grid-column:1;order:0;align-self:start}
+  [data-dashboard="doctor"] .role-body #monthly{grid-column:2;order:0;align-self:start}
+  [data-dashboard="doctor"] .role-body #monthly .dash-grid{grid-template-columns:minmax(0,1fr)}
+  [data-dashboard="doctor"] .role-body #income{grid-column:1/-1}
+  [data-dashboard="clinic_operator"] .role-body #monthly,[data-dashboard="clinic_operator"] .role-body #income{grid-column:auto;align-self:start}
+}
+@media(max-width:900px){
+  .role-heading{padding:20px;gap:16px}
+  .role-actions{width:100%}
+  .role-actions>*{flex:1 1 160px}
+  .role-body #profile-summary,.role-body #payments,.role-body #income{grid-column:1/-1}
+}

@@ -1,0 +1,20 @@
+/* Browser system colors remain the fallback for the undocumented dark mode. */
+:root {
+  color-scheme: light dark;
+  --surface: light-dark(var(--cream), Canvas);
+  --card: light-dark(var(--white), Canvas);
+  --subtle: light-dark(var(--linen), Canvas);
+  --text: light-dark(var(--charcoal), CanvasText);
+  --muted: light-dark(var(--slate), CanvasText);
+  --brand: light-dark(var(--forest), CanvasText);
+  --secondary: light-dark(var(--pine), CanvasText);
+  --on-brand: light-dark(var(--white), Canvas);
+  --line: light-dark(var(--sage), GrayText);
+  --field: light-dark(var(--steel), CanvasText);
+  --accent: light-dark(var(--brass), LinkText);
+  --verified: light-dark(var(--mint), Canvas);
+  --support-note: light-dark(var(--seafoam), Canvas);
+  --error: light-dark(var(--red), CanvasText);
+}
+:root[data-theme="dark"] { color-scheme: dark; }
+:root[data-theme="light"] { color-scheme: light; }
