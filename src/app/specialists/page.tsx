@@ -1,3 +1,4 @@
+export const dynamic='force-dynamic'
 import {browse,query,directoryUrl,type Params} from '../../config/specialists'
 import {SpecialistCard} from '../../components/specialist'
 import {SearchBar,Sort} from '../../components/directory-form'

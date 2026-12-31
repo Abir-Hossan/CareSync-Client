@@ -1,3 +1,4 @@
+export const dynamic='force-dynamic'
 import Link from 'next/link'
 import {browse} from '../config/specialists'
 import {Header,Footer} from '../components/shell'

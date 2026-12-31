@@ -15,7 +15,7 @@ export async function visits<T>(path:string,method='GET',body?:unknown,signal?:A
   let response:Response
   try{
     const timeout=AbortSignal.timeout(20000)
-    response=await fetch(apiBase()+path,{method,credentials:'include',signal:signal?AbortSignal.any([signal,timeout]):timeout,
+    response=await fetch(apiBase()+path,{method,credentials:'include',cache:'no-store',redirect:'error',signal:signal?AbortSignal.any([signal,timeout]):timeout,
       ...(body===undefined?{}:{headers:{'Content-Type':'application/json','X-CareSync':'1'},body:JSON.stringify(body)})})
   }catch{
     throw new VisitError(0,'Unable to connect. Check your connection and try again.')

@@ -1,4 +1,5 @@
 import {apiBase} from './api.mjs'
+import {proxyConfig,publicRead} from './api-proxy.mjs'
 
 export type Mode='online'|'in-person'
 export type Summary={
@@ -31,7 +32,8 @@ export function directoryUrl(filters:Filters){
 
 async function read<T>(path:string,usable:(data:T)=>boolean):Promise<{data:T,error?:never}|{data?:never,error:'missing'|'invalid'|'offline'}>{
   try{
-    const response=await fetch(apiBase()+path,{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(6000)})
+    const response=process.env.NEXT_PUBLIC_CARESYNC_ENV==='staging'?await publicRead(path,proxyConfig()):
+      await fetch(apiBase()+path,{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(6000)})
     if(!response.ok)return {error:response.status===404?'missing':response.status===400?'invalid':'offline'}
     const result=await response.json()
     if(result.success&&result.data&&usable(result.data))return {data:result.data}

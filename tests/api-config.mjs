@@ -1,21 +1,21 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {apiBase} from '../src/config/api.mjs'
-const canonical='https://api-staging.abirhossan.com/api'
-test('hosted staging requires exact absolute HTTPS API URL',()=>{
-  assert.equal(apiBase(canonical,'staging',true),canonical)
-  for(const value of ['', '/api','http://api-staging.abirhossan.com/api','https://api-staging.abirhossan.com',
-    canonical+'/',canonical+'?x=1',canonical+'#x',canonical+'?',canonical+'#',' '+canonical,'https:api-staging.abirhossan.com/api','https://api-staging.abirhossan.com/x/../api','https://name:password@api-staging.abirhossan.com/api',
-    'https://api-staging.abirhossan.com:8443/api','https://different.example/api','http://127.0.0.1:4000/api'])
-    assert.throws(()=>apiBase(value,'staging',true))
-  assert.throws(()=>apiBase(canonical,'local',true))
-  assert.throws(()=>apiBase(canonical,'unexpected',false))
-  assert.throws(()=>apiBase('http://localhost:4000/api','production',true))
-  assert.equal(apiBase('https://api.example.org/api','production',true),'https://api.example.org/api')
+import {proxyConfig,targetPath} from '../src/config/api-proxy.mjs'
+import {randomBytes} from 'node:crypto'
+const env={NEXT_PUBLIC_CARESYNC_ENV:'staging',NEXT_PUBLIC_API_URL:'/api',CARESYNC_STAGING_ORIGIN:'https://fixture.vercel.app',CARESYNC_RENDER_ORIGIN:'https://fixture.onrender.com',CARESYNC_PROXY_SECRET:randomBytes(32).toString('base64url')}
+test('hosted staging only uses relative /api; local HTTP loopback retained',()=>{
+  assert.equal(apiBase('/api','staging',true),'/api')
+  assert.equal(apiBase('http://127.0.0.1:4000/api','local',false),'http://127.0.0.1:4000/api')
+  for(const x of ['','/api/','//api','https://foreign.example/api','http://127.0.0.1:4000/api'])assert.throws(()=>apiBase(x,'staging',true))
+  assert.throws(()=>apiBase('/api',undefined,true))
+  assert.throws(()=>apiBase('http://example.test/api','local',false))
 })
-test('loopback HTTP only for local development or tests',()=>{
-  for(const value of ['http://localhost:4000/api','http://127.0.0.1:4000/api','http://[::1]:4000/api'])
-    assert.equal(apiBase(value,'local',false),value)
-  for(const value of ['http://localhost.evil.com/api','http://192.168.1.2/api','http://127.0.0.1:4000/other','ftp://localhost/api'])
-    assert.throws(()=>apiBase(value,'local',false))
+test('only canonical configured provider origins, strict paths and secret',()=>{
+  assert.equal(proxyConfig(env).upstream,env.CARESYNC_RENDER_ORIGIN)
+  for(const x of ['https://evil.example','http://fixture.onrender.com','https://127.0.0.1','https://fixture.onrender.com.evil.test','https://fixture.onrender.com:444','https://u@fixture.onrender.com','https://fixture.onrender.com/','https://fixture.onrender.com?x=1'])assert.throws(()=>proxyConfig({...env,CARESYNC_RENDER_ORIGIN:x}))
+  assert.throws(()=>proxyConfig({...env,CARESYNC_PROXY_SECRET:''}))
+  assert.throws(()=>proxyConfig({...env,CARESYNC_STAGING_ORIGIN:'https://foreign.example'}))
+  assert.equal(targetPath('/api/specialists?q=a%20b&q=c%2Fd'),'/api/specialists?q=a%20b&q=c%2Fd')
+  for(const x of ['/api/../test','/api//x','/api/%2e%2e','/api/x%2fy','/api/x%5cy','/api/x?%q','//api/x'])assert.throws(()=>targetPath(x))
 })

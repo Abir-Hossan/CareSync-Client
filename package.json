@@ -2,8 +2,10 @@
   "name": "caresync-client",
   "private": true,
   "type": "module",
-  "engines": { "node": "24.x" },
-  "packageManager": "npm@11.21.3",
+  "engines": {
+    "node": "26.x"
+  },
+  "packageManager": "npm@12.2.3",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -43,4 +45,3 @@
     }
   }
 }
-

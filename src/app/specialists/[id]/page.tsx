@@ -1,3 +1,4 @@
+export const dynamic='force-dynamic'
 import {profile,directoryUrl,query,type Params,type Specialist} from '../../../config/specialists'
 import {Badge,Portrait,fee,rating} from '../../../components/specialist'
 import {Mark} from '../../../components/artwork'
