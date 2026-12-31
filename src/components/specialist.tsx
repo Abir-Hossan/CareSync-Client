@@ -1,3 +1,4 @@
+import {currency} from '../config/currency'
 import Image from 'next/image'
 import {Mark} from './artwork'
 import type {Summary,Mode,Filters} from '../config/specialists'
@@ -5,7 +6,7 @@ import type {Summary,Mode,Filters} from '../config/specialists'
 export const modes:Record<Mode,string>={online:'Online video','in-person':'In-person'}
 export function fee(s:Summary){
   return s.feeCents==null?'Fee unavailable':new Intl.NumberFormat('en-US',
-    {style:'currency',currency:'USD',minimumFractionDigits:s.feeCents%100?2:0}).format(s.feeCents/100)
+    {style:'currency',currency,minimumFractionDigits:s.feeCents%100?2:0}).format(s.feeCents/100)
 }
 export function rating(s:Summary){
   return s.rating==null?'No published reviews':s.rating.toFixed(1)+' ('+s.reviewCount+(s.reviewCount===1?' review)':' reviews)')

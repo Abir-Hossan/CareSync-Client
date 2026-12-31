@@ -1,6 +1,7 @@
 'use client'
 import {useState} from 'react'
 import {Mark} from './artwork'
+import {currency} from '../config/currency'
 import type {Filters} from '../config/specialists'
 
 export function SearchBar({filters,departments}:{filters:Filters,departments:string[]}){
@@ -27,7 +28,7 @@ export function SearchBar({filters,departments}:{filters:Filters,departments:str
         {Array.from(new Set([...departments,...(filters.department?[filters.department]:[])])).map(d=><option key={d}>{d}</option>)}
       </select></label>
       <label>Location<input {...where} placeholder="City or clinic district"/></label>
-      <fieldset><legend>Consultation fee (USD)</legend><div className="pair">
+      <fieldset><legend>Consultation fee ({currency})</legend><div className="pair">
         {(['min','max'] as const).map(k=><label key={k}>{k==='min'?'Min':'Max'}
           <input type="number" name={k} min="0" max="999999.99" step=".01" defaultValue={filters[k]}/></label>)}
       </div></fieldset>

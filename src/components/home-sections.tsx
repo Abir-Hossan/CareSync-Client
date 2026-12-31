@@ -32,7 +32,7 @@ export function HomeSections({specialists,directory}:{specialists?:Summary[],dir
         <p className="panel" role="status">{specialists?'No specialists published yet.':'The specialist directory is temporarily unavailable.'}</p>}
     </div></section>
     <section className="band" id="departments"><div className="wrap">
-      <SectionTitle node="3882" summary="Explore areas of care and browse specialists by department."/>
+      <SectionTitle node="3882" summary="Explore six care categories. Availability depends on published specialists; these categories are not active department counts."/>
       <div className="tiles">{departments.map(([icon,title,description])=>
         <Link href={"/specialists?department="+encodeURIComponent(title)} key={title} className="panel department">
           <span><Mark name={icon}/></span><div><h3>{title}</h3><p>{description}</p></div>
