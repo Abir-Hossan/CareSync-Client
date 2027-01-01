@@ -1,4 +1,5 @@
 export const dynamic='force-dynamic'
+export const maxDuration=110
 import Link from 'next/link'
 import {browse} from '../config/specialists'
 import {Header,Footer} from '../components/shell'

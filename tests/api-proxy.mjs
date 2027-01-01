@@ -51,6 +51,124 @@ test('transport contract: repeated query, method/body, multiple cookies, headers
  assert.equal(result.status,429);assert.equal(result.headers.getSetCookie().length,2);assert.match(result.headers.getSetCookie()[0],/Thu, 01 Jan/)
  assert.match(result.headers.get('cache-control'),/no-store/);assert.equal(result.headers.has('content-length'),false);assert.equal(result.headers.get('retry-after'),'10')
 })
+test('safe GET retries transient responses with fresh HMAC proofs',async()=>{
+  const seen=[]
+  const result=await forward(
+    new Request(settings.frontend+'/api/capabilities'),
+    settings,
+    async(url,init)=>{
+      seen.push({
+        timestamp:init.headers.get('x-caresync-proxy-time'),
+        nonce:init.headers.get('x-caresync-proxy-nonce'),
+        proof:init.headers.get('x-caresync-proxy-proof')
+      })
+      if(seen.length===1)return new Response('warming',{status:503})
+      return Response.json({success:true})
+    }
+  )
+  assert.equal(result.status,200)
+  assert.equal(seen.length,2)
+  assert.notEqual(seen[0].nonce,seen[1].nonce)
+  assert.notEqual(seen[0].proof,seen[1].proof)
+  assert.ok(Number(seen[1].timestamp)>Number(seen[0].timestamp))
+})
+
+test('write requests and authorization failures are never automatically retried',async()=>{
+  let postCalls=0
+  const post=new Request(settings.frontend+'/api/auth/register',{
+    method:'POST',
+    headers:{
+      Origin:settings.frontend,
+      'Content-Type':'application/json',
+      'X-CareSync':'1'
+    },
+    body:'{}'
+  })
+  const postResult=await forward(post,settings,async()=>{
+    postCalls++
+    return new Response('warming',{status:503})
+  })
+  assert.equal(postResult.status,503)
+  assert.equal(postCalls,1)
+
+  let deniedCalls=0
+  const denied=await forward(
+    new Request(settings.frontend+'/api/capabilities'),
+    settings,
+    async()=>{
+      deniedCalls++
+      return new Response('denied',{status:401})
+    }
+  )
+  assert.equal(denied.status,401)
+  assert.equal(deniedCalls,1)
+})
+test('only known transient network errors retry and retry attempts are bounded',async()=>{
+  const makeRequest=()=>new Request(settings.frontend+'/api/capabilities')
+
+  let networkCalls=0
+  const recovered=await forward(makeRequest(),settings,async()=>{
+    networkCalls++
+    if(networkCalls===1){
+      throw new TypeError('fetch failed',{cause:{code:'ECONNRESET'}})
+    }
+    return Response.json({success:true})
+  })
+
+  assert.equal(recovered.status,200)
+  assert.equal(networkCalls,2)
+
+  let bodyCalls=0
+  const bodyRecovered=await forward(makeRequest(),settings,async()=>{
+    bodyCalls++
+    if(bodyCalls===1){
+      const body=new ReadableStream({
+        start(controller){
+          controller.error(new TypeError('terminated',{cause:{code:'UND_ERR_SOCKET'}}))
+        }
+      })
+      return new Response(body,{status:200})
+    }
+    return Response.json({success:true})
+  })
+
+  assert.equal(bodyRecovered.status,200)
+  assert.equal(bodyCalls,2)
+
+  let permanentBodyCalls=0
+  const permanentBody=await forward(makeRequest(),settings,async()=>{
+    permanentBodyCalls++
+    const body=new ReadableStream({
+      start(controller){
+        controller.error(Error('permanent body failure'))
+      }
+    })
+    return new Response(body,{status:200})
+  })
+
+  assert.equal(permanentBody.status,502)
+  assert.equal(permanentBodyCalls,1)
+
+  let permanentCalls=0
+  const permanent=await forward(makeRequest(),settings,async()=>{
+    permanentCalls++
+    throw Error('permanent configuration error')
+  })
+
+  assert.equal(permanent.status,502)
+  assert.equal(permanentCalls,1)
+
+  let limitedCalls=0
+  const limited=await forward(makeRequest(),settings,async()=>{
+    limitedCalls++
+    return new Response('gateway',{status:502,headers:{'retry-after':'7'}})
+  })
+
+  assert.equal(limited.status,502)
+  assert.equal(limitedCalls,3)
+  assert.equal(await limited.text(),'gateway')
+  assert.equal(limited.headers.get('retry-after'),'7')
+})
 test('limits, no external redirects, timeout, cancellation and errors',async()=>{
  const r=(path='/api/health',init)=>new Request(settings.frontend+path,init)
  const send=()=>{throw Error('unexpected upstream')}

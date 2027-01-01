@@ -50,11 +50,50 @@ async function bytes(stream,limit,signal){
     return Buffer.concat(chunks,size)
   }finally{signal.removeEventListener('abort',abort);reader.releaseLock()}
 }
-export async function forward(request,settings,send=fetch,timeoutMs=15000){
+async function waitForRetry(ms,signals){
+  const signal=AbortSignal.any(signals.filter(Boolean))
+  signal.throwIfAborted()
+  await new Promise((resolve,reject)=>{
+    let timer
+    const cleanup=()=>{
+      clearTimeout(timer)
+      signal.removeEventListener('abort',onAbort)
+    }
+    const onAbort=()=>{
+      cleanup()
+      reject(signal.reason??Error('Aborted'))
+    }
+    timer=setTimeout(()=>{cleanup();resolve()},ms)
+    signal.addEventListener('abort',onAbort,{once:true})
+    if(signal.aborted)onAbort()
+  })
+}
+
+const transientStatuses=new Set([502,503,504])
+const retryDelays=[1000,2000]
+const transientNetworkCodes=new Set([
+  'ECONNRESET',
+  'ECONNREFUSED',
+  'EHOSTUNREACH',
+  'ENETUNREACH',
+  'EAI_AGAIN',
+  'ETIMEDOUT',
+  'UND_ERR_CONNECT_TIMEOUT',
+  'UND_ERR_HEADERS_TIMEOUT',
+  'UND_ERR_SOCKET'
+])
+function isTransientNetworkError(value){
+  if(!(value instanceof TypeError))return false
+  let cause=value.cause
+  for(let depth=0;cause&&typeof cause==='object'&&depth<4;depth++,cause=cause.cause){
+    if(typeof cause.code==='string'&&transientNetworkCodes.has(cause.code))return true
+  }
+  return false
+}
+
+export async function forward(request,settings,send=fetch,timeoutMs){
   if(!methods.has(request.method))return new Response(null,{status:405,headers:{...noStore,Allow:[...methods].join(', ')}})
   const url=new URL(request.url)
-  // Next may synthesize its Request URL from the internal listener. Host is only
-  // checked against the fixed public host; neither Host nor URL selects the upstream.
   const host=request.headers.get('host')
   if(host!==null?host!==new URL(settings.frontend).host:url.origin!==settings.frontend)return error(403)
   let path
@@ -62,37 +101,141 @@ export async function forward(request,settings,send=fetch,timeoutMs=15000){
   if(request.headers.has('content-encoding'))return error(415)
   const declared=request.headers.get('content-length')
   if(declared!==null&&(!/^\d+$/.test(declared)||Number(declared)>cap))return error(413)
-  const timeout=AbortSignal.timeout(timeoutMs),signal=AbortSignal.any([timeout,request.signal])
+
+  const safeRead=['GET','HEAD'].includes(request.method)
+  const automaticRecovery=safeRead&&timeoutMs===undefined
+  const attemptTimeoutMs=timeoutMs??(safeRead?28000:15000)
+  const budgetMs=automaticRecovery?90000:attemptTimeoutMs
+  const maxAttempts=automaticRecovery?3:1
+  const started=Date.now()
+  const budgetSignal=automaticRecovery?AbortSignal.timeout(budgetMs):undefined
+  const bodyTimeout=AbortSignal.timeout(budgetMs)
+
   try{
-    signal.throwIfAborted()
-    const body=await bytes(request.body,cap,signal)
+    const bodySignal=AbortSignal.any([bodyTimeout,request.signal])
+    const body=await bytes(request.body,cap,bodySignal)
     if(declared!==null&&Number(declared)!==body.byteLength)return error(400)
-    if(['GET','HEAD'].includes(request.method)&&body.byteLength)return error(400)
-    const headers=new Headers({accept:'*/*'})
-    for(const k of requestHeaders){const v=request.headers.get(k);if(v!==null)headers.set(k,v)}
-    for(const [k,v] of Object.entries(proofHeaders(settings.secret,request.method,path,body,headers)))headers.set(k,v)
-    const upstream=await send(settings.upstream+path,{method:request.method,headers,body:body.byteLength?body:undefined,signal,cache:'no-store',redirect:'manual'})
-    const out=new Headers(noStore)
-    for(const k of responseHeaders){const v=upstream.headers.get(k);if(v!==null)out.set(k,v)}
-    for(const c of upstream.headers.getSetCookie())out.append('set-cookie',c)
-    const location=upstream.headers.get('location')
-    if(location){
-      const next=URL.parse(location,settings.frontend)
-      // Only the application-owned frontend is permitted; no callback/provider activation.
-      if(!next||next.origin!==settings.frontend||next.username||next.password||!['/login','/account','/dashboard/patient'].includes(next.pathname)){
-        await upstream.body?.cancel();return error(502)
+    if(safeRead&&body.byteLength)return error(400)
+
+    for(let attempt=0;attempt<maxAttempts;attempt++){
+      if(request.signal.aborted)return error(499)
+
+      const remaining=budgetMs-(Date.now()-started)
+      if(remaining<=0||budgetSignal?.aborted)return error(504)
+
+      const timeout=AbortSignal.timeout(Math.max(1,Math.min(attemptTimeoutMs,remaining)))
+      const signals=[timeout,request.signal]
+      if(budgetSignal)signals.push(budgetSignal)
+      const signal=AbortSignal.any(signals)
+
+      let upstream
+      try{
+        const headers=new Headers({accept:'*/*'})
+        for(const k of requestHeaders){
+          const v=request.headers.get(k)
+          if(v!==null)headers.set(k,v)
+        }
+
+        // Generate a completely fresh HMAC proof for every attempt.
+        for(const [k,v] of Object.entries(
+          proofHeaders(settings.secret,request.method,path,body,headers)
+        )){
+          headers.set(k,v)
+        }
+
+        upstream=await send(settings.upstream+path,{
+          method:request.method,
+          headers,
+          body:body.byteLength?body:undefined,
+          signal,
+          cache:'no-store',
+          redirect:'manual'
+        })
+      }catch(e){
+        if(request.signal.aborted)return error(499)
+        if(e instanceof RangeError)return error(413)
+
+        const timedOut=timeout.aborted||budgetSignal?.aborted
+
+        const retryable=timedOut||isTransientNetworkError(e)
+
+        if(automaticRecovery&&retryable&&attempt<maxAttempts-1){
+          try{
+            await waitForRetry(retryDelays[attempt],[request.signal,budgetSignal])
+          }catch{
+            return error(request.signal.aborted?499:504)
+          }
+          continue
+        }
+
+        return error(timedOut?504:502)
       }
-      out.set('location',next.href)
+
+      // Retry only safe reads on explicitly transient upstream statuses.
+      if(automaticRecovery&&transientStatuses.has(upstream.status)&&attempt<maxAttempts-1){
+        if(upstream.body)await upstream.body.cancel().catch(()=>{})
+        try{
+          await waitForRetry(retryDelays[attempt],[request.signal,budgetSignal])
+        }catch{
+          return error(request.signal.aborted?499:504)
+        }
+        continue
+      }
+      const out=new Headers(noStore)
+      for(const k of responseHeaders){
+        const v=upstream.headers.get(k)
+        if(v!==null)out.set(k,v)
+      }
+      for(const c of upstream.headers.getSetCookie())out.append('set-cookie',c)
+
+      const location=upstream.headers.get('location')
+      if(location){
+        const next=URL.parse(location,settings.frontend)
+        if(!next||next.origin!==settings.frontend||next.username||next.password||
+          !['/login','/account','/dashboard/patient'].includes(next.pathname)){
+          await upstream.body?.cancel()
+          return error(502)
+        }
+        out.set('location',next.href)
+      }
+
+      if(request.method==='HEAD'||[204,205,304].includes(upstream.status)){
+        await upstream.body?.cancel()
+        return new Response(null,{status:upstream.status,headers:out})
+      }
+
+      let responseBody
+      try{
+        responseBody=await bytes(upstream.body,cap,signal)
+      }catch(e){
+        if(e instanceof RangeError)return error(502)
+        if(request.signal.aborted)return error(499)
+
+        const timedOut=timeout.aborted||budgetSignal?.aborted
+
+        const retryable=timedOut||isTransientNetworkError(e)
+
+        if(automaticRecovery&&retryable&&attempt<maxAttempts-1){
+          try{
+            await waitForRetry(retryDelays[attempt],[request.signal,budgetSignal])
+          }catch{
+            return error(request.signal.aborted?499:504)
+          }
+          continue
+        }
+        return error(timedOut?504:502)
+      }
+
+      return new Response(responseBody,{status:upstream.status,headers:out})
     }
-    if(request.method==='HEAD'||[204,205,304].includes(upstream.status)){await upstream.body?.cancel();return new Response(null,{status:upstream.status,headers:out})}
-    // Bound both directions; discard stale transfer/content length and encoding headers.
-    let responseBody
-    try{responseBody=await bytes(upstream.body,cap,signal)}catch(e){if(e instanceof RangeError)return error(502);throw e}
-    return new Response(responseBody,{status:upstream.status,headers:out})
-  }catch(e){return error(timeout.aborted?504:request.signal.aborted?499:e instanceof RangeError?413:502)}
+
+    return error(504)
+  }catch(e){
+    return error(bodyTimeout.aborted?504:request.signal.aborted?499:e instanceof RangeError?413:502)
+  }
 }
 export async function publicRead(path,settings,send=fetch){
   const p=targetPath('/api'+path)
   if(!/^\/api\/(?:specialists(?:\/[A-Za-z0-9_-]+)?|clinics)(?:\?|$)/.test(p))throw Error('Unsupported public read')
-  return forward(new Request(settings.frontend+p),settings,send,6000)
+  return forward(new Request(settings.frontend+p),settings,send)
 }
