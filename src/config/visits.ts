@@ -25,6 +25,8 @@ export async function visits<T>(path:string,method='GET',body?:unknown,signal?:A
     const message=response.status===401?'Please sign in to continue.':
       response.status===403?'This account cannot perform that action.':
       response.status===409?'This request conflicts with the current schedule. Refresh and review your appointments.':
+      response.status===404&&path==='/availability'?'Your specialist listing is not published yet. Ask an administrator to complete your clinic and listing setup.':
+      response.status===404?'The requested CareSync record is unavailable. Refresh and try again.':
       response.status===400?'Check the details and try again.':'CareSync is temporarily unavailable. Please try again.'
     throw new VisitError(response.status,message)
   }
