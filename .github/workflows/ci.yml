@@ -31,11 +31,15 @@ jobs:
         run: npm run lint
       - name: Type check
         run: npm run typecheck
+      - name: Build local test artifact
+        env:
+          NEXT_PUBLIC_API_URL: http://127.0.0.1:4000/api
+        run: npm run build
       - name: Unit and visual tests
         env:
           NEXT_PUBLIC_API_URL: http://127.0.0.1:4000/api
         run: npm test
-      - name: Production build
+      - name: Staging production build
         env:
           NEXT_PUBLIC_CARESYNC_ENV: staging
           NEXT_PUBLIC_API_URL: /api
