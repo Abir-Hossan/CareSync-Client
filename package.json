@@ -12,7 +12,7 @@
     "start": "next start",
     "lint": "eslint src --max-warnings=0",
     "typecheck": "tsc --noEmit",
-    "test": "node scripts/images.mjs && node --test tests/api-config.mjs tests/dashboard.mjs tests/assets.mjs tests/theme.mjs tests/visual.mjs",
+    "test": "node scripts/images.mjs && node --test tests/api-config.mjs tests/dashboard.mjs tests/assets.mjs tests/theme.mjs tests/visual.mjs tests/api-proxy-redirect.mjs",
     "test:identity:mongo": "node --test tests/identity.live.mjs",
     "test:specialists": "node --test tests/specialists.mjs",
     "test:responsive": "node --test tests/responsive.mjs",

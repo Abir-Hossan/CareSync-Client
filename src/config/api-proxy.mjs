@@ -91,6 +91,21 @@ function isTransientNetworkError(value){
   return false
 }
 
+function validGoogleAuthorization(next,settings){
+  const names=[...next.searchParams.keys()].sort()
+  const expected=['client_id','redirect_uri','response_type','scope','state'].sort()
+  const state=next.searchParams.get('state')??''
+  return next.protocol==='https:'&&next.origin==='https://accounts.google.com'&&
+    next.pathname==='/o/oauth2/v2/auth'&&!next.username&&!next.password&&!next.hash&&
+    names.length===expected.length&&names.every((name,index)=>name===expected[index])&&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(state)&&
+    (next.searchParams.get('client_id')??'').length>0&&
+    (next.searchParams.get('client_id')??'').length<=255&&
+    next.searchParams.get('redirect_uri')===settings.frontend+'/api/auth/google/callback'&&
+    next.searchParams.get('response_type')==='code'&&
+    next.searchParams.get('scope')==='openid email profile'
+}
+
 export async function forward(request,settings,send=fetch,timeoutMs){
   if(!methods.has(request.method))return new Response(null,{status:405,headers:{...noStore,Allow:[...methods].join(', ')}})
   const url=new URL(request.url)
@@ -191,8 +206,11 @@ export async function forward(request,settings,send=fetch,timeoutMs){
       const location=upstream.headers.get('location')
       if(location){
         const next=URL.parse(location,settings.frontend)
-        if(!next||next.origin!==settings.frontend||next.username||next.password||
-          !['/login','/account','/dashboard/patient'].includes(next.pathname)){
+        const localRedirect=!!next&&next.origin===settings.frontend&&!next.username&&!next.password&&
+          ['/login','/account','/dashboard/patient'].includes(next.pathname)
+        const googleRedirect=!!next&&request.method==='GET'&&upstream.status===302&&
+          validGoogleAuthorization(next,settings)
+        if(!localRedirect&&!googleRedirect){
           await upstream.body?.cancel()
           return error(502)
         }
