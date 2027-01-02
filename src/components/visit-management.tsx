@@ -1,6 +1,8 @@
 'use client'
 
 import {useEffect,useState,type FormEvent} from 'react'
+import {clinicInstant} from '../config/clinic-time'
+import {Steps,type Progress} from './onboarding'
 import Link from 'next/link'
 import {DownloadNotes} from './consultations'
 import {money} from '../config/currency'
@@ -86,6 +88,8 @@ export function AppointmentList({doctor=false}:{doctor?:boolean}={}){
 }
 
 export function ScheduleManager(){
+  const [progress,setProgress]=useState<Progress>()
+  const [clinic,select]=useState('')
   const [schedule,setSchedule]=useState<Schedule|null>(null)
   const [error,setError]=useState<unknown>(null)
   const [notice,setNotice]=useState('')
@@ -94,16 +98,26 @@ export function ScheduleManager(){
   useEffect(()=>{
     const controller=new AbortController()
     setSchedule(null);setError(null)
-    visits<Schedule>('/availability','GET',undefined,controller.signal).then(setSchedule)
+    setProgress(undefined)
+    visits<Progress>('/doctor/onboarding-status','GET',undefined,controller.signal).then(async status=>{
+      if(controller.signal.aborted)return
+      setProgress(status)
+      if(!status.eligible)return
+      const result=await visits<Schedule>('/availability','GET',undefined,controller.signal)
+      if(!controller.signal.aborted){setSchedule(result);select(result.venues[0]?.clinicId??'')}
+    })
       .catch(e=>{if(!controller.signal.aborted)setError(e)})
     return ()=>controller.abort()
   },[revision])
+  const zone=schedule?.venues.find(v=>v.clinicId===clinic)?.timeZone
+  const offset=zone?Number(new Intl.DateTimeFormat('en-GB',{timeZone:zone,minute:'2-digit'}).format(new Date(Math.floor(Date.now()/3600000)*3600000)))%30:0
   async function add(event:FormEvent<HTMLFormElement>){
     event.preventDefault()
     const data=new FormData(event.currentTarget)
-    const at=String(data.get('date'))+'T'+String(data.get('time'))+':00.000Z'
+    if(!zone)return
     setBusy(true);setError(null);setNotice('')
     try{
+      const at=clinicInstant(String(data.get('date')),String(data.get('time')),zone)
       await visits('/availability','POST',{clinicId:data.get('clinicId'),at})
       setNotice('Clinic time added.');setRevision(n=>n+1)
     }catch(e){setError(e)}finally{setBusy(false)}
@@ -118,20 +132,24 @@ export function ScheduleManager(){
   return <div className="management">
     {notice&&<p role="status">{notice}</p>}
     {!!error&&<><Problem error={error}/><button className="outline" onClick={()=>setRevision(n=>n+1)}>Refresh schedule</button></>}
-    {!schedule&&!error&&<p role="status">Loading schedule…</p>}
+    {progress&&!progress.eligible&&<><Steps progress={progress}/><Link href="/dashboard/operator#professional">Review professional profile</Link></>}
+    {!error&&progress&&<button className="outline" disabled={busy} onClick={()=>setRevision(n=>n+1)}>Refresh schedule</button>}
+    {!schedule&&!error&&(!progress||progress.eligible)&&<p role="status">Loading schedule…</p>}
     {schedule&&<>
       {!schedule.enabled&&<p className="panel">An in-person listing with a fee is required before times can be published.</p>}
       {schedule.enabled&&!!schedule.venues.length&&<form className="panel schedule-form" onSubmit={add}>
         <h2>Add clinic time</h2>
-        <label>Clinic<select name="clinicId" required>{schedule.venues.map(v=><option key={v.clinicId} value={v.clinicId}>{v.name}</option>)}</select></label>
-        <label>Date (UTC)<input type="date" name="date" required/></label>
-        <label>Time (UTC, 30-minute intervals)<input type="time" name="time" step="1800" required/></label>
+        <label>Clinic<select name="clinicId" value={clinic} onChange={e=>select(e.target.value)} required>{schedule.venues.map(v=><option key={v.clinicId} value={v.clinicId}>{v.name}</option>)}</select></label>
+        <label>Date ({zone})<input type="date" name="date" required/></label>
+        <label>Time ({zone}, 30-minute intervals)<input type="time" name="time" min={offset?'00:15':'00:00'} step="1800" required/></label>
         <button disabled={busy}>Add time</button>
       </form>}
+      <h2>Reserved appointments</h2>
+      <AppointmentList doctor/>
       <section className="panel visit-card"><h2>Open times</h2>
         {!schedule.offers.length&&<p>No open times.</p>}
         {schedule.offers.map(o=><div className="split" key={o.slotId}>
-          <span>{visitTime(o.at)} UTC · {o.venue.name}</span>
+          <span>{visitTime(o.at,o.venue.timeZone)} · {o.venue.timeZone} · {o.venue.name}</span>
           <button className="outline" disabled={busy} onClick={()=>remove(o.slotId)}>Remove</button>
         </div>)}
       </section>
