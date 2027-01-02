@@ -1,5 +1,5 @@
 'use client'
-import {useEffect,useState,type FormEvent} from 'react'
+import {useCallback,useEffect,useState,type FormEvent} from 'react'
 import {visits} from '../config/visits'
 
 type Candidate={userId:string,fullName:string,email:string,profileId:string,published:boolean,department:string}
@@ -21,13 +21,13 @@ export function PublicationManager(){
   const [error,setError]=useState('')
   const [notice,setNotice]=useState('')
 
-  async function load(){
+  const load=useCallback(async()=>{
     setBusy(true);setError('')
     try{setCandidates(await visits<Candidate[]>('/admin/publication-candidates'))}
     catch{setError('Verified doctor profiles could not be loaded. Refresh and try again.')}
     finally{setBusy(false)}
-  }
-  useEffect(()=>{void load()},[])
+  },[])
+  useEffect(()=>{void load()},[load])
 
   async function inspect(userId:string){
     setSelected(userId);setDetail(undefined);setError('');setNotice('');setReviewed(false)
