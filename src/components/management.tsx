@@ -52,15 +52,25 @@ export function Management(){
       </details>)}
       <h3>Clinic details and operators</h3>
       {data.clinics.map(c=><details key={c._id}>
-        <summary>{c.name} · {c.timeZone}</summary>
-        {data.assignments.filter(a=>a.clinicId===c._id).map(a=><button className="outline" type="button" key={a.userId} disabled={busy} onClick={async()=>{
+        <summary>{c.name} · {c.status} · {c.timeZone}</summary>
+        <button className="outline" type="button" disabled={busy} onClick={async()=>{
+          const status=c.status==='active'?'suspended':'active'
+          if(!window.confirm(status==='suspended'?
+            'Suspend this clinic? It must have no listed doctors or future appointments. Operator assignments will be removed.':
+            'Reactivate this clinic? Operators must be assigned again.'))return
+          setBusy(true)
+          try{await visits('/admin/clinics/'+encodeURIComponent(c._id)+'/status','PATCH',{status});setStatus('Clinic status updated.');await load()}
+          catch{setStatus('Clinic lifecycle change blocked. Remove doctor listings and resolve future bookings before suspending.')}
+          finally{setBusy(false)}
+        }}>{c.status==='active'?'Suspend clinic':'Reactivate clinic'}</button>
+        {c.status==='active'&&data.assignments.filter(a=>a.clinicId===c._id).map(a=><button className="outline" type="button" key={a.userId} disabled={busy} onClick={async()=>{
           if(!window.confirm('Remove this operator from this clinic?'))return
           setBusy(true)
           try{await visits('/admin/clinics/'+encodeURIComponent(c._id)+'/operators','PATCH',{userId:a.userId});setStatus('Operator assignment removed.');await load()}
           catch{setStatus('Could not remove assignment. Reload before retrying.')}
           finally{setBusy(false)}
         }}>Remove {data.users.find(u=>u.id===a.userId)?.fullName??'operator'}</button>)}
-        <form className="dash" onSubmit={async e=>{
+        {c.status==='active'&&<form className="dash" onSubmit={async e=>{
           e.preventDefault()
           const values=Object.fromEntries(new FormData(e.currentTarget))
           setBusy(true)
@@ -70,7 +80,7 @@ export function Management(){
         }}>
           {(['name','description','city','address','timeZone'] as const).map(k=><label key={k}>{k}<input required name={k} defaultValue={c[k]}/></label>)}
           <button disabled={busy}>Save clinic details</button>
-        </form>
+        </form>}
       </details>)}
       <p>Showing up to 100 active clinics and 100 active or suspended non-admin accounts.</p>
       <form className="dash" onSubmit={e=>submit(e,'create')}>
