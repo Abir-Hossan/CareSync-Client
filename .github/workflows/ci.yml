@@ -32,6 +32,8 @@ jobs:
       - name: Type check
         run: npm run typecheck
       - name: Unit and visual tests
+        env:
+          NEXT_PUBLIC_API_URL: http://127.0.0.1:4000/api
         run: npm test
       - name: Production build
         env:
