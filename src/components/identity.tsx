@@ -33,7 +33,7 @@ export function Identity({mode}:{mode:Mode}){
   const token=useRef('')
   const router=useRouter()
   useEffect(()=>{
-    if(!['login','register','forgot'].includes(mode))return
+    if(!['login','register','forgot','account'].includes(mode))return
     const controller=new AbortController()
     capabilities(controller.signal).then(setServices).catch(()=>{})
     return ()=>controller.abort()
@@ -41,7 +41,10 @@ export function Identity({mode}:{mode:Mode}){
 
   useEffect(()=>{
     const google=new URLSearchParams(location.search).get('google')
-    if(google)setError(google==='disabled'?'Google sign-in is not configured.':google==='cancelled'?'Google sign-in cancelled.':'Google sign-in failed. Existing accounts should use email sign-in.')
+    if(google==='linked')setNotice('Google account linked successfully.')
+    else if(google==='link-failed')setError('Google account could not be linked. Confirm the Google email matches your CareSync account.')
+    else if(google==='link-required')setError('Sign in before linking a Google account.')
+    else if(google)setError(google==='disabled'?'Google sign-in is not configured.':google==='cancelled'?'Google sign-in cancelled.':'Google sign-in failed. Existing accounts can sign in with email and link Google from their account.')
     if(reset&&location.hash){
       token.current=new URLSearchParams(location.hash.slice(1)).get('token')||''
       history.replaceState(history.state,'',location.pathname)
@@ -119,6 +122,7 @@ export function Identity({mode}:{mode:Mode}){
           {error&&<p role="alert">{error}</p>}
           {notice?<p role="status">{notice}</p>:mode==='account'?<>
             {account?<><div className="account-summary"><strong>{account.fullName}</strong><p>{account.email}</p><small className="account-role">{roleLabel(account.role)}</small></div><Link href={dashboardPath(account.role)}>Open dashboard</Link><Link href="/settings">Edit profile</Link>
+              {services?.google&&<button type="button" className="outline" onClick={()=>location.assign(apiBase()+'/auth/google/link')}>Link Google account</button>}
               {(account.role==='PATIENT'||account.role==='DOCTOR')&&<Link href="/appointments">View appointments</Link>}
               {account.role==='DOCTOR'&&<Link href="/schedule">Manage schedule</Link>}
               <Button type="submit" disabled={busy}>{busy?'Signing out…':'Sign out'}</Button></>:!error&&<p role="status">Checking session…</p>}
