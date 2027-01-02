@@ -1,10 +1,11 @@
 'use client'
 import {useCallback,useEffect,useState,type FormEvent} from 'react'
 import {visits} from '../config/visits'
+import {Steps,type Progress} from './onboarding'
 
 type Candidate={userId:string,fullName:string,email:string,profileId:string,published:boolean,department:string}
 type Clinic={id:string,name:string,address:string,city?:string,timeZone:string}
-type Detail={doctorUserId:string,doctorName:string,doctorEmail:string,profileId:string,professionalName:string,
+type Detail=Progress & {doctorUserId:string,doctorName:string,doctorEmail:string,profileId:string,professionalName:string,
   biography:string,specialization?:string,updatedAt:string,published:boolean,
   listing?:{department?:string,feeCents?:number,clinicIds?:string[]},
   clinics:Clinic[]}
@@ -75,6 +76,7 @@ export function PublicationManager(){
         {candidates.map(c=><option key={c.userId} value={c.userId}>{c.fullName} · {c.email} · {c.published?'Published':'Not published'}</option>)}
       </select>
     </label>}
+    {detail&&<Steps progress={detail}/>}
     {detail&&<form className="dash" onSubmit={publish}>
       <p><strong>{detail.professionalName}</strong> · {detail.doctorEmail}</p>
       <p>{detail.biography||'No biography supplied.'}</p>
@@ -96,7 +98,7 @@ export function PublicationManager(){
       <label><input type="checkbox" required checked={reviewed} onChange={e=>setReviewed(e.target.checked)} disabled={busy}/>
         I reviewed this doctor profile and verified the selected clinic information.
       </label>
-      <button disabled={busy||!detail.clinics.length}>{busy?'Saving…':detail.published?'Update published listing':'Publish specialist listing'}</button>
+      <button disabled={busy||!detail.clinics.length||!detail.checks['Credential verification']||!detail.checks['Professional details']}>{busy?'Saving…':detail.published?'Update published listing':'Publish specialist listing'}</button>
     </form>}
   </section>
 }
