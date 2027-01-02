@@ -7,6 +7,7 @@ import {dashboardPath,roleLabel} from '../config/dashboard'
 import {visits} from '../config/visits'
 import {currency,money} from '../config/currency'
 import {Management} from './management'
+import {PublicationManager} from './publication-manager'
 import {Queue} from './consultations'
 import {AppointmentList} from './visit-management'
 import '../styles/dashboard.css'
@@ -181,7 +182,7 @@ export function Dashboard({area}:{area:'admin'|'operator'|'patient'}){
         <article key={label}>{label}<strong>{value}</strong></article>)}</div>
       <section><h2>Leading departments by verified providers</h2>
       {summary.departments.length?summary.departments.map(d=><p key={d._id}>{d._id} · {d.providers}</p>):<p>No published departments yet. Verified active doctors with published departments will appear here.</p>}</section>
-      <Management/><Inbox/><h2 id="applications">Pending applications</h2>
+      <Management/><PublicationManager/><Inbox/><h2 id="applications">Pending applications</h2>
       <p>Oldest first, up to 100. Verify credentials separately before approving a provider.</p>
       {!applications?.length&&<p>No applications awaiting review.</p>}
       {applications?.map(a=><article key={a.id}><h3>{a.fullName}</h3><p>{roleLabel(a.role)} · {a.email}</p><p>Pending review{a.createdAt?' · Submitted '+new Date(a.createdAt).toLocaleDateString():''}</p>
