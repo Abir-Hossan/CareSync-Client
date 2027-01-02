@@ -35,6 +35,8 @@ jobs:
         env:
           NEXT_PUBLIC_API_URL: http://127.0.0.1:4000/api
         run: npm run build
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
       - name: Unit and visual tests
         env:
           NEXT_PUBLIC_API_URL: http://127.0.0.1:4000/api
