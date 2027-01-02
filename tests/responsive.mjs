@@ -35,6 +35,7 @@ test('responsive pilot screens and navigation with an isolated API fixture',{tim
     else if(path==='/api/clinics')data=[venue]
     else if(path==='/api/auth/profile')data={fullName:'Test Patient',phone:'',bio:''}
     else if(path==='/api/auth/me')data={fullName:'Test Patient',email:'test@example.test',role:'PATIENT'}
+    else if(path==='/api/doctor/onboarding-status')data={eligible:true,checks:{},next:'Manage schedule'}
     else if(path==='/api/appointments'&&req.method==='POST'){booked=true;data=receipt}
     else if(path==='/api/appointments/visit-1'&&req.method==='PATCH'){cancelled=true;data={...receipt,state:'cancelled'}}
     else if(path==='/api/appointments'){
@@ -159,6 +160,13 @@ test('responsive pilot screens and navigation with an isolated API fixture',{tim
   await page.getByText('No upcoming appointments.').waitFor()
   await page.getByRole('button',{name:'Cancelled'}).click()
   await page.getByText('Dr. Test Example').waitFor()
+  await page.route('**/api/doctor/onboarding-status',route=>route.fulfill({
+    headers:{'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Credentials':'true'},
+    json:{success:true,data:{eligible:false,checks:{'Published listing':false},next:'Request review.'}}}))
+  await page.goto(origin+'/schedule')
+  await page.getByText('Required · Published listing').waitFor()
+  assert.equal(await page.getByRole('button',{name:'Add time'}).count(),0)
+  await page.unroute('**/api/doctor/onboarding-status')
   await page.goto(origin+'/schedule')
   await page.getByLabel('Date (UTC)').fill('2099-06-22')
   await page.getByLabel('Time (UTC, 30-minute intervals)').fill('14:30')

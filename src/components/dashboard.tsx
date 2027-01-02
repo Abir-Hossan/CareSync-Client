@@ -1,7 +1,8 @@
 'use client'
 import {useEffect,useState,type FormEvent} from 'react'
-import Image from 'next/image'
 import Link from 'next/link'
+import {Credential} from './credential'
+import {Professional} from './onboarding'
 import {auth,type Account} from '../config/auth'
 import {dashboardPath,roleLabel} from '../config/dashboard'
 import {visits} from '../config/visits'
@@ -37,21 +38,6 @@ function ClinicDescription({clinic}:{clinic:ClinicAssociation}){
     <label>Public clinic description<textarea rows={3} maxLength={1000} value={description} onChange={e=>setDescription(e.target.value)} disabled={busy}/></label>
     <button className="outline" disabled={busy}>{busy?'Saving…':'Save clinic description'}</button>
     <p role="status">{status}</p>
-  </form>
-}
-function Credential({id,approve,disabled}:{id:string,approve:()=>void,disabled:boolean}){
-  const [file,setFile]=useState<{licenseNumber:string,document:string}>()
-  const [error,setError]=useState(false)
-  async function inspect(){
-    try{setFile(await visits<{licenseNumber:string,document:string}>('/admin/users/'+id+'/credential'))}
-    catch{setError(true)}
-  }
-  if(!file)return <><button onClick={inspect}>Inspect license</button>{error&&<p role="alert">No document available. Approval blocked.</p>}</>
-  return <form onSubmit={e=>{e.preventDefault();approve()}}>
-    <p>License {file.licenseNumber}</p>
-    <Image unoptimized width={1200} height={1200} style={{width:'100%',height:'auto'}} src={'data:image/png;base64,'+file.document} alt="Submitted medical license"/>
-    <label><input type="checkbox" required style={{display:'inline',width:'auto',minHeight:0}}/> I verified this license with the issuing authority.</label>
-    <button disabled={disabled}>Confirm approval</button>
   </form>
 }
 type Payment={transaction:string,reference:string,status:string,feeCents:number,created:string,paidAt?:string}
@@ -131,11 +117,11 @@ export function Dashboard({area}:{area:'admin'|'operator'|'patient'}){
     load().catch(e=>{if(!signal.aborted)setError(e.message)})
     return ()=>controller.abort()
   },[area,revision])
-  async function decide(id:string,accountStatus:string){
+  async function decide(id:string,accountStatus:string,evidenceAt?:string){
     setBusy(true)
     setNotice('')
     try{
-      await visits('/admin/users/'+encodeURIComponent(id)+'/status','PATCH',{accountStatus})
+      await visits('/admin/users/'+encodeURIComponent(id)+'/status','PATCH',{accountStatus,...(evidenceAt?{confirmed:true,evidenceAt}:{})})
       setNotice('Application updated.')
       setRevision(n=>n+1)
     }catch{setNotice('Update could not be confirmed. Refresh the list before trying again.')}
@@ -183,14 +169,15 @@ export function Dashboard({area}:{area:'admin'|'operator'|'patient'}){
       <section><h2>Leading departments by verified providers</h2>
       {summary.departments.length?summary.departments.map(d=><p key={d._id}>{d._id} · {d.providers}</p>):<p>No published departments yet. Verified active doctors with published departments will appear here.</p>}</section>
       <Management/><PublicationManager/><Inbox/><h2 id="applications">Pending applications</h2>
-      <p>Oldest first, up to 100. Verify credentials separately before approving a provider.</p>
+      <p>Oldest first, up to 100. Inspect each doctor's submitted credential and confirm the exact document version before approval.</p>
       {!applications?.length&&<p>No applications awaiting review.</p>}
       {applications?.map(a=><article key={a.id}><h3>{a.fullName}</h3><p>{roleLabel(a.role)} · {a.email}</p><p>Pending review{a.createdAt?' · Submitted '+new Date(a.createdAt).toLocaleDateString():''}</p>
         <details><summary>Review application</summary>
-          {a.role==='DOCTOR'?<Credential id={a.id} approve={()=>decide(a.id,'active')} disabled={busy}/>:<button disabled={busy} onClick={()=>decide(a.id,'active')}>Confirm approval</button>}{' '}
+          {a.role==='DOCTOR'?<Credential id={a.id} approve={at=>decide(a.id,'active',at)} disabled={busy}/>:<button disabled={busy} onClick={()=>decide(a.id,'active')}>Confirm approval</button>}{' '}
           <button className="outline" disabled={busy} onClick={()=>{if(window.confirm('Reject this application?'))void decide(a.id,'rejected')}}>Reject application</button>
         </details></article>)}
     </>}
+    {user.role==='DOCTOR'&&<Professional/>}
     {activity&&<>
       <section id="clinic-association"><h2>{user.role==='DOCTOR'?'Practice status':'Assigned clinics'}</h2>{user.role==='DOCTOR'&&<p>Account active · {activity.published?'Published listing':'Listing not published'}</p>}{activity.clinics?.length?activity.clinics.map((c,i)=><article key={c._id??i}><h3>{c.name}</h3><p>{[c.city,c.address].filter(Boolean).join(', ')}</p><p>Status: {c.status}</p>{user.role==='CLINIC_OPERATOR'&&c.status==='active'&&c._id&&<ClinicDescription clinic={c}/>}</article>):<p>No associated clinics. Ask an administrator or trusted steward to review your assignment.</p>}</section>
 
