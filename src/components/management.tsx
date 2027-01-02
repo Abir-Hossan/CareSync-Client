@@ -4,7 +4,7 @@ import type {Account} from '../config/auth'
 import {visits} from '../config/visits'
 import {Credential} from './credential'
 
-type Clinic={_id:string,name:string,description:string,address:string,timeZone:string,city:string}
+type Clinic={_id:string,name:string,description:string,address:string,timeZone:string,city:string,status:'active'|'suspended'}
 type Assignment={clinicId:string,userId:string}
 type Data={clinics:Clinic[],users:Account[],assignments:Assignment[]}
 export function Management(){
